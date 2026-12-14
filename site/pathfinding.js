@@ -1,0 +1,219 @@
+// Yol bulma algoritmaları. Izgara: { rows, cols, cells, start, goal }.
+// cells[i] hücreye girme maliyetidir; 0 duvar demektir.
+// Adımlar:
+//   ["open", hücre, satır]    hücre sıraya eklendi
+//   ["visit", hücre, satır]   hücre incelendi
+//   ["path", hücre, satır]    hücre bulunan yolun parçası
+
+export const WALL = 0, ROAD = 1, MUD = 5;
+
+export function neighbors({ rows, cols, cells }, cell) {
+  const r = Math.floor(cell / cols), c = cell % cols, out = [];
+  if (r > 0) out.push(cell - cols);
+  if (c < cols - 1) out.push(cell + 1);
+  if (r < rows - 1) out.push(cell + cols);
+  if (c > 0) out.push(cell - 1);
+  return out.filter((n) => cells[n] !== WALL);
+}
+
+export function manhattan({ cols }, a, b) {
+  return Math.abs(Math.floor(a / cols) - Math.floor(b / cols)) + Math.abs(a % cols - b % cols);
+}
+
+// Küçükten büyüğe öncelik kuyruğu; anahtarlar sırayla karşılaştırılan dizilerdir.
+export class PriorityQueue {
+  #items = [];
+  get size() { return this.#items.length; }
+  #less(i, j) {
+    const a = this.#items[i].key, b = this.#items[j].key;
+    for (let k = 0; k < a.length; k++) if (a[k] !== b[k]) return a[k] < b[k];
+    return false;
+  }
+  #swap(i, j) { [this.#items[i], this.#items[j]] = [this.#items[j], this.#items[i]]; }
+  push(value, key) {
+    let i = this.#items.push({ value, key }) - 1;
+    while (i > 0 && this.#less(i, (i - 1) >> 1)) { this.#swap(i, (i - 1) >> 1); i = (i - 1) >> 1; }
+  }
+  pop() {
+    this.#swap(0, this.#items.length - 1);
+    const { value } = this.#items.pop();
+    for (let i = 0; ;) {
+      let m = i;
+      for (const c of [2 * i + 1, 2 * i + 2]) if (c < this.#items.length && this.#less(c, m)) m = c;
+      if (m === i) return value;
+      this.#swap(i, m);
+      i = m;
+    }
+  }
+}
+
+function* tracePath(from, { start, goal }, line) {
+  const path = [goal];
+  while (path.at(-1) !== start) path.push(from.get(path.at(-1)));
+  for (const cell of path.reverse()) yield ["path", cell, line];
+}
+
+function* bfs(grid) {
+  const from = new Map([[grid.start, null]]), queue = [grid.start];
+  for (let head = 0; head < queue.length; head++) {
+    const cell = queue[head];
+    yield ["visit", cell, 2];
+    if (cell === grid.goal) return yield* tracePath(from, grid, 3);
+    for (const next of neighbors(grid, cell)) {
+      if (from.has(next)) continue;
+      from.set(next, cell);
+      queue.push(next);
+      yield ["open", next, 4];
+    }
+  }
+}
+
+function* dfs(grid) {
+  const from = new Map(), visited = new Set(), stack = [[grid.start, null]];
+  while (stack.length) {
+    const [cell, parent] = stack.pop();
+    if (visited.has(cell)) continue;
+    visited.add(cell);
+    from.set(cell, parent);
+    yield ["visit", cell, 2];
+    if (cell === grid.goal) return yield* tracePath(from, grid, 3);
+    for (const next of neighbors(grid, cell).reverse()) {
+      if (visited.has(next)) continue;
+      stack.push([next, cell]);
+      yield ["open", next, 4];
+    }
+  }
+}
+
+// Dijkstra ile A* arasındaki tek fark sezgisel tahmindir.
+const bestFirst = (heuristic) => function* (grid) {
+  const from = new Map([[grid.start, null]]), cost = new Map([[grid.start, 0]]);
+  const done = new Set(), queue = new PriorityQueue();
+  let order = 0;
+  queue.push(grid.start, [0, 0, order++]);
+  while (queue.size) {
+    const cell = queue.pop();
+    if (done.has(cell)) continue;
+    done.add(cell);
+    yield ["visit", cell, 2];
+    if (cell === grid.goal) return yield* tracePath(from, grid, 3);
+    for (const next of neighbors(grid, cell)) {
+      const total = cost.get(cell) + grid.cells[next];
+      if (total >= (cost.get(next) ?? Infinity)) continue;
+      cost.set(next, total);
+      from.set(next, cell);
+      const h = heuristic(grid, next, grid.goal);
+      queue.push(next, [total + h, h, order++]);
+      yield ["open", next, 5];
+    }
+  }
+};
+
+const END = ["    hedefse yolu geri izle ve bitir"];
+export const PATHS = {
+  bfs: {
+    name: "BFS", run: bfs, weighted: false, optimal: "En az adım",
+    code: [
+      "kuyruğa başlangıcı koy",
+      "kuyruk boşalana kadar:",
+      "    hücre = kuyruğun başındaki",
+      ...END,
+      "    görülmemiş komşuları kuyruğun sonuna ekle",
+    ],
+  },
+  dfs: {
+    name: "DFS", run: dfs, weighted: false, optimal: "Garanti yok",
+    code: [
+      "yığına başlangıcı koy",
+      "yığın boşalana kadar:",
+      "    hücre = yığının tepesindeki",
+      ...END,
+      "    görülmemiş komşuları yığının tepesine ekle",
+    ],
+  },
+  dijkstra: {
+    name: "Dijkstra", run: bestFirst(() => 0), weighted: true, optimal: "En düşük maliyet",
+    code: [
+      "öncelik kuyruğuna başlangıcı 0 maliyetle koy",
+      "kuyruk boşalana kadar:",
+      "    hücre = maliyeti en düşük olan",
+      ...END,
+      "    her komşu için yeni maliyeti hesapla",
+      "    daha ucuzsa maliyetiyle kuyruğa ekle",
+    ],
+  },
+  astar: {
+    name: "A*", run: bestFirst(manhattan), weighted: true, optimal: "En düşük maliyet",
+    code: [
+      "öncelik kuyruğuna başlangıcı koy",
+      "kuyruk boşalana kadar:",
+      "    hücre = maliyet + hedefe uzaklığı en düşük olan",
+      ...END,
+      "    her komşu için yeni maliyeti hesapla",
+      "    daha ucuzsa maliyet + uzaklıkla kuyruğa ekle",
+    ],
+  },
+};
+
+export function emptyGrid(rows, cols) {
+  const middle = Math.floor(rows / 2) * cols;
+  return {
+    rows, cols, cells: new Array(rows * cols).fill(ROAD),
+    start: middle + 1 + cols * (Math.floor(rows / 2) % 2 ? 0 : 1),
+    goal: middle + cols - 2 + cols * (Math.floor(rows / 2) % 2 ? 0 : 1),
+  };
+}
+
+// Geri izlemeli labirent; satır ve sütun sayısı tek olmalı. Bazı duvarlar
+// açılır ki birden çok yol olsun ve algoritmalar farklı sonuç verebilsin.
+export function makeMaze(rows, cols, random = Math.random) {
+  const grid = emptyGrid(rows, cols);
+  grid.cells.fill(WALL);
+  const stack = [cols + 1];
+  grid.cells[cols + 1] = ROAD;
+  while (stack.length) {
+    const cell = stack.at(-1), r = Math.floor(cell / cols), c = cell % cols;
+    const options = [[-2, 0], [2, 0], [0, -2], [0, 2]].filter(([dr, dc]) =>
+      r + dr > 0 && r + dr < rows - 1 && c + dc > 0 && c + dc < cols - 1 &&
+      grid.cells[(r + dr) * cols + c + dc] === WALL);
+    if (!options.length) { stack.pop(); continue; }
+    const [dr, dc] = options[Math.floor(random() * options.length)];
+    grid.cells[(r + dr / 2) * cols + c + dc / 2] = ROAD;
+    grid.cells[(r + dr) * cols + c + dc] = ROAD;
+    stack.push((r + dr) * cols + c + dc);
+  }
+  for (let i = 0; i < grid.cells.length; i++) {
+    const r = Math.floor(i / cols), c = i % cols;
+    const inner = r > 0 && r < rows - 1 && c > 0 && c < cols - 1;
+    if (inner && grid.cells[i] === WALL && (r + c) % 2 === 1 && random() < 0.08) grid.cells[i] = ROAD;
+  }
+  return grid;
+}
+
+// Dağınık duvarlar ve çamur gölcükleri.
+export function makeTerrain(rows, cols, random = Math.random) {
+  const grid = emptyGrid(rows, cols);
+  for (let k = 0; k < 7; k++) {
+    const r0 = random() * rows, c0 = random() * cols, size = 1.5 + random() * 2;
+    grid.cells.forEach((_, i) => {
+      if (Math.hypot(Math.floor(i / cols) - r0, i % cols - c0) < size) grid.cells[i] = MUD;
+    });
+  }
+  grid.cells.forEach((_, i) => { if (random() < 0.16) grid.cells[i] = WALL; });
+  grid.cells[grid.start] = grid.cells[grid.goal] = ROAD;
+  return grid;
+}
+
+export function replayPath(grid, steps, count) {
+  const state = { open: new Set(), visited: new Set(), path: [], cost: 0 };
+  for (let k = 0; k < count; k++) {
+    const [type, cell] = steps[k];
+    if (type === "open") state.open.add(cell);
+    else if (type === "visit") { state.open.delete(cell); state.visited.add(cell); }
+    else {
+      if (state.path.length) state.cost += grid.cells[cell];
+      state.path.push(cell);
+    }
+  }
+  return state;
+}

@@ -1,0 +1,76 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import {
+  MUD, PATHS, PriorityQueue, ROAD, WALL, emptyGrid, makeMaze, makeTerrain, neighbors, replayPath,
+} from "../site/pathfinding.js";
+
+const solve = (id, grid) => {
+  const steps = [...PATHS[id].run(grid)];
+  for (const step of steps) assert.ok(step.at(-1) < PATHS[id].code.length);
+  return replayPath(grid, steps, steps.length);
+};
+
+// Karşılaştırma için bağımsız çözüm: Bellman-Ford.
+function cheapest(grid) {
+  const cost = grid.cells.map(() => Infinity);
+  cost[grid.start] = 0;
+  for (let changed = true; changed;) {
+    changed = false;
+    grid.cells.forEach((_, cell) => {
+      for (const next of neighbors(grid, cell)) {
+        if (cost[cell] + grid.cells[next] < cost[next]) { cost[next] = cost[cell] + grid.cells[next]; changed = true; }
+      }
+    });
+  }
+  return cost[grid.goal];
+}
+
+test("bulunan yollar geçerli, Dijkstra ve A* en ucuzu bulur", () => {
+  for (let k = 0; k < 60; k++) {
+    const grid = k % 2 ? makeTerrain(17, 31) : makeMaze(17, 31);
+    const best = cheapest(grid);
+    for (const id of Object.keys(PATHS)) {
+      const { path, cost } = solve(id, grid);
+      if (best === Infinity) { assert.equal(path.length, 0); continue; }
+      assert.equal(path[0], grid.start);
+      assert.equal(path.at(-1), grid.goal);
+      for (let i = 1; i < path.length; i++) assert.ok(neighbors(grid, path[i - 1]).includes(path[i]));
+      if (PATHS[id].weighted) assert.equal(cost, best, id);
+      else assert.ok(cost >= best);
+    }
+  }
+});
+
+test("BFS en az adımı bulur ama çamuru umursamaz", () => {
+  const grid = emptyGrid(5, 7);
+  const row = Math.floor(grid.start / 7);
+  for (let c = 2; c < 5; c++) grid.cells[row * 7 + c] = MUD;
+  const bfs = solve("bfs", grid), dijkstra = solve("dijkstra", grid);
+  assert.equal(bfs.path.length, 5);
+  assert.ok(dijkstra.path.length > bfs.path.length);
+  assert.ok(dijkstra.cost < bfs.cost);
+});
+
+test("A* Dijkstra'dan fazla hücre incelemez", () => {
+  const grid = emptyGrid(17, 31);
+  assert.ok(solve("astar", grid).visited.size < solve("dijkstra", grid).visited.size);
+});
+
+test("hedef kapalıysa yol yok", () => {
+  const grid = emptyGrid(5, 7);
+  for (const n of neighbors(grid, grid.goal)) grid.cells[n] = WALL;
+  for (const id of Object.keys(PATHS)) assert.equal(solve(id, grid).path.length, 0);
+});
+
+test("labirentte başlangıç ve hedef açık", () => {
+  const grid = makeMaze(17, 31);
+  assert.equal(grid.cells[grid.start], ROAD);
+  assert.equal(grid.cells[grid.goal], ROAD);
+  assert.equal(grid.cells[0], WALL);
+});
+
+test("öncelik kuyruğu sıralı verir", () => {
+  const queue = new PriorityQueue(), values = [5, 3, 9, 1, 3, 7];
+  for (const v of values) queue.push(v, [v]);
+  assert.deepEqual(values.map(() => queue.pop()), [1, 3, 3, 5, 7, 9]);
+});
