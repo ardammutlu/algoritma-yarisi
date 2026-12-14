@@ -1,0 +1,211 @@
+// Sıralama algoritmaları. Her biri diziyi yerinde sıralayan bir üreteçtir ve
+// attığı her adımı bildirir:
+//   ["compare", i, j, satır]   i ve j konumları karşılaştırıldı
+//   ["swap", i, j, satır]      i ve j konumları yer değiştirdi
+//   ["set", i, değer, satır]   i konumuna değer yazıldı
+// "satır", ekranda vurgulanan sözde kod satırının sırasıdır.
+
+function* swap(a, i, j, line) {
+  [a[i], a[j]] = [a[j], a[i]];
+  yield ["swap", i, j, line];
+}
+
+function* bubble(a) {
+  for (let end = a.length - 1; end > 0; end--) {
+    let swapped = false;
+    for (let i = 0; i < end; i++) {
+      yield ["compare", i, i + 1, 2];
+      if (a[i] > a[i + 1]) {
+        yield* swap(a, i, i + 1, 3);
+        swapped = true;
+      }
+    }
+    if (!swapped) return;
+  }
+}
+
+function* selection(a) {
+  for (let i = 0; i < a.length - 1; i++) {
+    let min = i;
+    for (let j = i + 1; j < a.length; j++) {
+      yield ["compare", min, j, 3];
+      if (a[j] < a[min]) min = j;
+    }
+    if (min !== i) yield* swap(a, i, min, 4);
+  }
+}
+
+function* insertion(a) {
+  for (let i = 1; i < a.length; i++) {
+    for (let j = i; j > 0; j--) {
+      yield ["compare", j - 1, j, 2];
+      if (a[j - 1] <= a[j]) break;
+      yield* swap(a, j - 1, j, 3);
+    }
+  }
+}
+
+function* merge(a, lo = 0, hi = a.length) {
+  if (hi - lo < 2) return;
+  const mid = (lo + hi) >> 1;
+  yield* merge(a, lo, mid);
+  yield* merge(a, mid, hi);
+  const merged = [];
+  let i = lo, j = mid;
+  while (i < mid && j < hi) {
+    yield ["compare", i, j, 4];
+    merged.push(a[i] <= a[j] ? a[i++] : a[j++]);
+  }
+  while (i < mid) merged.push(a[i++]);
+  while (j < hi) merged.push(a[j++]);
+  for (let k = 0; k < merged.length; k++) {
+    a[lo + k] = merged[k];
+    yield ["set", lo + k, merged[k], 5];
+  }
+}
+
+function* quick(a, lo = 0, hi = a.length - 1) {
+  if (lo >= hi) return;
+  let border = lo;
+  for (let i = lo; i < hi; i++) {
+    yield ["compare", i, hi, 3];
+    if (a[i] < a[hi]) {
+      if (i !== border) yield* swap(a, i, border, 4);
+      border++;
+    }
+  }
+  if (border !== hi) yield* swap(a, border, hi, 5);
+  yield* quick(a, lo, border - 1);
+  yield* quick(a, border + 1, hi);
+}
+
+function* siftDown(a, root, size) {
+  for (;;) {
+    let child = 2 * root + 1;
+    if (child >= size) return;
+    if (child + 1 < size) {
+      yield ["compare", child, child + 1, 4];
+      if (a[child + 1] > a[child]) child++;
+    }
+    yield ["compare", root, child, 4];
+    if (a[root] >= a[child]) return;
+    yield* swap(a, root, child, 5);
+    root = child;
+  }
+}
+
+function* heap(a) {
+  for (let i = (a.length >> 1) - 1; i >= 0; i--) yield* siftDown(a, i, a.length);
+  for (let end = a.length - 1; end > 0; end--) {
+    yield* swap(a, 0, end, 2);
+    yield* siftDown(a, 0, end);
+  }
+}
+
+export const SORTS = {
+  bubble: {
+    name: "Kabarcık", run: bubble, average: "O(n²)", worst: "O(n²)", space: "O(1)",
+    code: [
+      "son = n-1'den 1'e kadar:",
+      "  i = 0'dan son-1'e kadar:",
+      "    a[i] > a[i+1] ise",
+      "      yerlerini değiştir",
+      "  hiç değişim olmadıysa bitir",
+    ],
+  },
+  selection: {
+    name: "Seçmeli", run: selection, average: "O(n²)", worst: "O(n²)", space: "O(1)",
+    code: [
+      "i = 0'dan n-2'ye kadar:",
+      "  enKüçük = i",
+      "  j = i+1'den n-1'e kadar:",
+      "    a[j] < a[enKüçük] ise enKüçük = j",
+      "  a[i] ile a[enKüçük]'ü değiştir",
+    ],
+  },
+  insertion: {
+    name: "Eklemeli", run: insertion, average: "O(n²)", worst: "O(n²)", space: "O(1)",
+    code: [
+      "i = 1'den n-1'e kadar:",
+      "  j = i'den 1'e kadar geri:",
+      "    a[j-1] ≤ a[j] ise dur",
+      "    a[j-1] ile a[j]'yi değiştir",
+    ],
+  },
+  merge: {
+    name: "Birleştirmeli", run: merge, average: "O(n log n)", worst: "O(n log n)", space: "O(n)",
+    code: [
+      "sırala(sol, sağ):",
+      "  tek eleman kaldıysa dön",
+      "  sol yarıyı sırala",
+      "  sağ yarıyı sırala",
+      "  iki yarının başlarını karşılaştır, küçüğü al",
+      "  birleşen sonucu diziye yaz",
+    ],
+  },
+  quick: {
+    name: "Hızlı", run: quick, average: "O(n log n)", worst: "O(n²)", space: "O(log n)",
+    code: [
+      "sırala(sol, sağ):",
+      "  pivot = a[sağ], sınır = sol",
+      "  i = sol'dan sağ-1'e kadar:",
+      "    a[i] < pivot ise",
+      "      a[i] ile a[sınır]'ı değiştir, sınır++",
+      "  pivotu sınıra koy",
+      "  sınırın iki yanını ayrı ayrı sırala",
+    ],
+  },
+  heap: {
+    name: "Yığın", run: heap, average: "O(n log n)", worst: "O(n log n)", space: "O(1)",
+    code: [
+      "diziden en büyüğü tepede bir yığın kur",
+      "son = n-1'den 1'e kadar:",
+      "  tepeyi a[son] ile değiştir",
+      "  yeni tepeyi aşağı it:",
+      "    düğümü büyük çocuğuyla karşılaştır",
+      "    çocuk büyükse yerlerini değiştir",
+    ],
+  },
+};
+
+export const INPUTS = {
+  random: "Rastgele",
+  nearly: "Neredeyse sıralı",
+  reversed: "Ters sıralı",
+  few: "Çok tekrarlı",
+};
+
+export function makeArray(kind, n, random = Math.random) {
+  const a = Array.from({ length: n }, (_, i) => i + 1);
+  const pick = () => Math.floor(random() * n);
+  if (kind === "reversed") return a.reverse();
+  if (kind === "few") return a.map(() => Math.ceil((pick() + 1) / n * 5) * Math.ceil(n / 5));
+  if (kind === "nearly") {
+    for (let k = 0; k < Math.ceil(n / 12); k++) {
+      const i = Math.floor(random() * (n - 1));
+      [a[i], a[i + 1]] = [a[i + 1], a[i]];
+    }
+    return a;
+  }
+  for (let i = n - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// İlk `count` adımı uygulayıp o andaki görüntüyü verir; geri sarma da bununla yapılır.
+export function replaySort(input, steps, count) {
+  const state = { array: [...input], comparisons: 0, writes: 0, active: null };
+  for (let k = 0; k < count; k++) {
+    const [type, i, x] = steps[k];
+    if (type === "compare") state.comparisons++;
+    else if (type === "set") { state.array[i] = x; state.writes++; }
+    else {
+      [state.array[i], state.array[x]] = [state.array[x], state.array[i]];
+      state.writes += 2;
+    }
+  }
+  if (count > 0 && count < steps.length) state.active = steps[count - 1];
+  return state;
+}

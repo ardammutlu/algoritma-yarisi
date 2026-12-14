@@ -1,0 +1,44 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { INPUTS, SORTS, makeArray, replaySort } from "../site/sorting.js";
+
+const ascending = (a) => [...a].sort((x, y) => x - y);
+
+for (const [id, sort] of Object.entries(SORTS)) {
+  test(`${sort.name}: her girdi türünü sıralar ve adımlar aynı sonucu üretir`, () => {
+    const inputs = [[], [1], [2, 1], [3, 3, 3]];
+    for (const kind of Object.keys(INPUTS)) for (const n of [5, 16, 61]) inputs.push(makeArray(kind, n));
+    for (const input of inputs) {
+      const array = [...input], steps = [...sort.run(array)];
+      assert.deepEqual(array, ascending(input), id);
+      assert.deepEqual(replaySort(input, steps, steps.length).array, array);
+      for (const step of steps) assert.ok(step.at(-1) < sort.code.length);
+    }
+  });
+}
+
+test("girdi üretici istenen uzunlukta ve pozitif değer verir", () => {
+  for (const kind of Object.keys(INPUTS)) {
+    const a = makeArray(kind, 40);
+    assert.equal(a.length, 40);
+    assert.ok(a.every((v) => v >= 1 && v <= 40));
+  }
+});
+
+test("bilinen karşılaştırma sayıları", () => {
+  const count = (id, input) => {
+    const steps = [...SORTS[id].run([...input])];
+    return replaySort(input, steps, steps.length).comparisons;
+  };
+  const sorted = Array.from({ length: 20 }, (_, i) => i + 1);
+  assert.equal(count("bubble", sorted), 19);
+  assert.equal(count("insertion", sorted), 19);
+  assert.equal(count("selection", sorted), 190);
+  assert.equal(count("quick", sorted), 190); // sıralı girdi hızlı sıralamanın en kötü hali
+});
+
+test("geri sarma önceki ana döner", () => {
+  const input = [3, 1, 2], steps = [...SORTS.bubble.run([...input])];
+  assert.deepEqual(replaySort(input, steps, 0).array, input);
+  assert.deepEqual(replaySort(input, steps, 2).array, [1, 3, 2]);
+});
