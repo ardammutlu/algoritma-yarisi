@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algoritma Yarışı</title>
+<meta name="description" content="Sıralama ve yol bulma algoritmalarını aynı veride yan yana, adım adım karşılaştırın.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><g fill='%23257de0'><rect x='3' y='18' width='7' height='11' rx='1.5'/><rect x='12.5' y='3' width='7' height='26' rx='1.5' fill='%23f47230'/><rect x='22' y='11' width='7' height='18' rx='1.5'/></g></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Algoritma Yarışı</h1>
+  <nav aria-label="Konu">
+    <button type="button" data-mode="sort" aria-pressed="true">Sıralama</button>
+    <button type="button" data-mode="path" aria-pressed="false">Yol bulma</button>
+  </nav>
+</header>
+
+<form class="setup" id="sort-setup" aria-label="Sıralama ayarları">
+  <label>Dizi <select id="input-kind"></select></label>
+  <label>Eleman sayısı
+    <select id="input-size"><option>10</option><option>20</option><option selected>40</option><option>80</option></select>
+  </label>
+  <button type="button" id="new-array">Yeni dizi</button>
+</form>
+
+<form class="setup" id="path-setup" aria-label="Harita ayarları" hidden>
+  <button type="button" id="new-terrain">Yeni arazi</button>
+  <button type="button" id="new-maze">Yeni labirent</button>
+  <button type="button" id="clear-grid">Temizle</button>
+  <fieldset>
+    <legend>Haritaya çiz</legend>
+    <label><input type="radio" name="brush" value="0" checked> Duvar</label>
+    <label><input type="radio" name="brush" value="5"> Çamur (5 kat maliyet)</label>
+    <label><input type="radio" name="brush" value="1"> Silgi</label>
+  </fieldset>
+</form>
+
+<main id="lanes"></main>
+
+<p class="legend" id="legend"></p>
+
+<section class="transport" aria-label="Oynatma">
+  <div class="buttons">
+    <button type="button" id="restart" aria-label="Başa dön" title="Başa dön">⏮&#xFE0E;</button>
+    <button type="button" id="back" aria-label="Bir adım geri" title="Bir adım geri (←)">−1</button>
+    <button type="button" id="play" class="primary">Başlat</button>
+    <button type="button" id="forward" aria-label="Bir adım ileri" title="Bir adım ileri (→)">+1</button>
+  </div>
+  <input type="range" id="position" min="0" value="0" aria-label="Adım">
+  <output id="step"></output>
+  <label>Hız
+    <select id="speed">
+      <option value="3">Çok yavaş</option>
+      <option value="15">Yavaş</option>
+      <option value="80" selected>Normal</option>
+      <option value="350">Hızlı</option>
+    </select>
+  </label>
+</section>
+
+<template id="lane">
+  <section class="lane">
+    <div class="lane-head">
+      <label><span class="sr">Algoritma</span><select class="algorithm"></select></label>
+      <p class="result" role="status"></p>
+    </div>
+    <canvas></canvas>
+    <dl class="stats"></dl>
+    <ol class="code" aria-label="Sözde kod"></ol>
+    <p class="facts"></p>
+  </section>
+</template>
+<script type="module" src="app.js"></script>
+</body>
+</html>
