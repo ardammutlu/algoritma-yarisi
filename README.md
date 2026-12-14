@@ -1,0 +1,48 @@
+# Algoritma Yarışı
+
+İki algoritmayı aynı veri üzerinde yan yana çalıştıran, adım adım ileri ve geri sarılabilen bir görselleştirici.
+
+**Canlı site:** https://ardammutlu.github.io/algoritma-yarisi/
+
+## Neler var
+
+| Konu | Algoritmalar |
+|---|---|
+| Sıralama | Kabarcık, seçmeli, eklemeli, birleştirmeli, hızlı, yığın |
+| Yol bulma | BFS, DFS, Dijkstra, A* |
+
+- Her adımda sözde kodun çalışan satırı vurgulanır.
+- Karşılaştırma, yazma, incelenen hücre ve yol maliyeti sayılır.
+- Haritaya duvar ve çamur çizilebilir; başlangıç ve hedef sürüklenebilir.
+- Boşluk tuşu oynatır, ok tuşları bir adım ilerletir ya da geri alır.
+
+## Denenecek karşılaştırmalar
+
+- **Neredeyse sıralı dizide eklemeli ve hızlı sıralama.** Genelde yavaş bilinen eklemeli sıralama burada öne geçer.
+- **Ters sıralı dizide hızlı ve birleştirmeli sıralama.** Pivot hep uçtan seçildiği için hızlı sıralama O(n²)'ye düşer.
+- **Çamurlu arazide BFS ve Dijkstra.** BFS daha kısa, Dijkstra daha ucuz yolu bulabilir.
+- **Boş haritada Dijkstra ve A\*.** İkisi de en ucuz yolu bulur, A* çok daha az hücre inceler.
+
+Yarış, adım sayısını karşılaştırır. Gerçek çalışma süresi önbellek ve dil gibi etkenlere de bağlıdır.
+
+## Nasıl çalışıyor
+
+Her algoritma, yaptığı her işlemi bildiren bir JavaScript üreteci (`function*`). Adımlar baştan bir listeye alınır; ekrandaki görüntü, listenin ilk *k* adımı yeniden uygulanarak bulunur. Geri sarma da bu sayede ayrıca kod gerektirmez.
+
+```
+site/sorting.js      sıralama algoritmaları
+site/pathfinding.js  yol bulma, labirent ve arazi üretimi
+site/app.js          arayüz ve çizim
+tests/               Node testleri
+```
+
+Testler sıralamaların sonucunu, yolların geçerliliğini ve Dijkstra ile A*'ın bulduğu maliyeti bağımsız bir Bellman-Ford çözümüyle karşılaştırarak doğrular.
+
+## Çalıştırma
+
+Kurulum ve bağımlılık yok.
+
+```bash
+python3 -m http.server -d site 8000   # http://localhost:8000
+node --test tests/*.mjs
+```
