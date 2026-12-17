@@ -3,6 +3,7 @@
 //   ["compare", i, j, satır]   i ve j konumları karşılaştırıldı
 //   ["swap", i, j, satır]      i ve j konumları yer değiştirdi
 //   ["set", i, değer, satır]   i konumuna değer yazıldı
+//   ["read", i, i, satır]      i konumu yalnızca okundu (karşılaştırma sayılmaz)
 // "satır", ekranda vurgulanan sözde kod satırının sırasıdır.
 
 function* swap(a, i, j, line) {
@@ -94,6 +95,22 @@ function* shell(a) {
   }
 }
 
+// Değerleri karşılaştırmadan sayar; değerler negatif olmayan tam sayı olmalı.
+function* counting(a) {
+  const counts = [];
+  for (let i = 0; i < a.length; i++) {
+    yield ["read", i, i, 1];
+    counts[a[i]] = (counts[a[i]] ?? 0) + 1;
+  }
+  let k = 0;
+  for (let value = 0; value < counts.length; value++) {
+    for (let c = counts[value] ?? 0; c > 0; c--) {
+      a[k] = value;
+      yield ["set", k++, value, 3];
+    }
+  }
+}
+
 function* siftDown(a, root, size) {
   for (;;) {
     let child = 2 * root + 1;
@@ -180,6 +197,15 @@ export const SORTS = {
       "    a[j-aralık] ile a[j]'yi değiştir",
     ],
   },
+  counting: {
+    name: "Sayarak", run: counting, average: "O(n + k)", worst: "O(n + k)", space: "O(k)",
+    code: [
+      "her değer için sayaç = 0  (k: en büyük değer)",
+      "her a[i] için sayaç[a[i]]++",
+      "k = 0; değer = 0'dan en büyüğe kadar:",
+      "  sayaç[değer] kez: a[k++] = değer",
+    ],
+  },
   heap: {
     name: "Yığın", run: heap, average: "O(n log n)", worst: "O(n log n)", space: "O(1)",
     code: [
@@ -224,6 +250,7 @@ export function replaySort(input, steps, count) {
   const state = { array: [...input], comparisons: 0, writes: 0, active: null };
   for (let k = 0; k < count; k++) {
     const [type, i, x] = steps[k];
+    if (type === "read") continue;
     if (type === "compare") state.comparisons++;
     else if (type === "set") { state.array[i] = x; state.writes++; }
     else {

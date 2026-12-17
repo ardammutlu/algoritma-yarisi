@@ -67,7 +67,7 @@ function setupMode() {
     lane.select.value = chosen[mode][lane.index];
   }
   const items = mode === "sort"
-    ? [["blue", "Eleman"], ["orange", "Karşılaştırılan"], ["aqua", "Yazılan"]]
+    ? [["blue", "Eleman"], ["orange", "Karşılaştırılan ya da okunan"], ["aqua", "Yazılan"]]
     : [["visited", "İncelenen"], ["aqua", "Sırada bekleyen"], ["orange", "Bulunan yol"], ["wall", "Duvar"], ["mud", "Çamur"]];
   $("legend").replaceChildren(...items.map(([color, text]) => {
     const swatch = el("i");
@@ -102,7 +102,7 @@ function drawSort(lane, count) {
   const [type, i, x] = state.active ?? [];
   state.array.forEach((value, k) => {
     const hit = type && (k === i || (type !== "set" && k === x));
-    ctx.fillStyle = hit ? (type === "compare" ? colors.orange : colors.aqua) : colors.blue;
+    ctx.fillStyle = hit ? (type === "compare" || type === "read" ? colors.orange : colors.aqua) : colors.blue;
     const h = (value / max) * (height - 2);
     ctx.beginPath();
     ctx.roundRect(k * slot + gap / 2, height - h, slot - gap, h, [Math.min(3, slot / 4), Math.min(3, slot / 4), 0, 0]);

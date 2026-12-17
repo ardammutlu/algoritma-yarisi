@@ -8,7 +8,7 @@
 
 | Konu | Algoritmalar |
 |---|---|
-| Sıralama | Kabarcık, seçmeli, eklemeli, Shell, birleştirmeli, hızlı, yığın |
+| Sıralama | Kabarcık, seçmeli, eklemeli, Shell, birleştirmeli, hızlı, yığın, sayarak |
 | Yol bulma | BFS, DFS, Dijkstra, A* |
 
 - Her adımda sözde kodun çalışan satırı vurgulanır.
@@ -19,6 +19,7 @@
 ## Denenecek karşılaştırmalar
 
 - **Neredeyse sıralı dizide eklemeli ve hızlı sıralama.** Genelde yavaş bilinen eklemeli sıralama burada öne geçer.
+- **Sayarak sıralama ile herhangi biri.** Sayarak sıralama hiç karşılaştırma yapmaz; her elemanı bir kez okur, bir kez yazar.
 - **Ters sıralı dizide hızlı ve birleştirmeli sıralama.** Pivot hep uçtan seçildiği için hızlı sıralama O(n²)'ye düşer.
 - **Çamurlu arazide BFS ve Dijkstra.** BFS daha kısa, Dijkstra daha ucuz yolu bulabilir.
 - **Boş haritada Dijkstra ve A\*.** İkisi de en ucuz yolu bulur, A* çok daha az hücre inceler.

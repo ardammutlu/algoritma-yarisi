@@ -47,6 +47,15 @@ test("Shell sıralaması ters dizide eklemeliden çok daha az karşılaştırır
   assert.ok(count("shell") * 4 < count("insertion"));
 });
 
+test("sayarak sıralama hiç karşılaştırma yapmaz", () => {
+  const input = makeArray("few", 40), steps = [...SORTS.counting.run([...input])];
+  const state = replaySort(input, steps, steps.length);
+  assert.equal(state.comparisons, 0);
+  assert.equal(state.writes, 40);
+  assert.equal(steps.filter(([type]) => type === "read").length, 40);
+  assert.deepEqual(replaySort(input, steps, 40).array, input); // okuma diziyi değiştirmez
+});
+
 test("geri sarma önceki ana döner", () => {
   const input = [3, 1, 2], steps = [...SORTS.bubble.run([...input])];
   assert.deepEqual(replaySort(input, steps, 0).array, input);
