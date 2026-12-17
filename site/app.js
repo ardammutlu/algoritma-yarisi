@@ -1,5 +1,6 @@
 import { INPUTS, SORTS, makeArray, replaySort } from "./sorting.js";
 import { MUD, PATHS, ROAD, WALL, emptyGrid, makeMaze, makeTerrain, replayPath } from "./pathfinding.js";
+import { newSeed, readShare, seededRandom, writeShare } from "./share.js";
 
 const ROWS = 17, COLS = 31;
 const $ = (id) => document.getElementById(id);
@@ -12,8 +13,9 @@ function el(tag, props = {}, ...children) {
 }
 
 let mode = "sort", position = 0, playing = false, last = 0, carry = 0, colors = {};
-let array = makeArray("random", 40);
-let grid = makeTerrain(ROWS, COLS);
+// Dizi ve harita tohumdan üretilir; tohum bağlantıya yazılır.
+let arraySeed = newSeed(), mapSeed = newSeed(), mapKind = "terrain", array, grid;
+const MAPS = { terrain: makeTerrain, maze: makeMaze, empty: (rows, cols) => emptyGrid(rows, cols) };
 const chosen = { sort: ["bubble", "quick"], path: ["bfs", "astar"] };
 const catalog = () => (mode === "sort" ? SORTS : PATHS);
 
@@ -28,6 +30,7 @@ const lanes = [0, 1].map((index) => {
   lane.select.setAttribute("aria-label", `${index + 1}. algoritma`);
   lane.select.addEventListener("change", () => {
     chosen[mode][index] = lane.select.value;
+    saveShare();
     setupLane(lane);
     seek(0);
   });
@@ -78,7 +81,23 @@ function setupMode() {
   reload();
 }
 
+function buildArray() {
+  array = makeArray($("input-kind").value, +$("input-size").value, seededRandom(arraySeed));
+}
+
+function buildGrid() {
+  grid = MAPS[mapKind](ROWS, COLS, seededRandom(mapSeed));
+}
+
+function saveShare() {
+  history.replaceState(null, "", writeShare({
+    mode, sorts: chosen.sort, paths: chosen.path, kind: $("input-kind").value,
+    size: +$("input-size").value, arraySeed, map: mapKind, mapSeed,
+  }));
+}
+
 function reload() {
+  saveShare();
   lanes.forEach(setupLane);
   seek(0);
 }
@@ -277,16 +296,33 @@ for (const { canvas } of lanes) {
 // ---- Olaylar ----
 
 const newArray = () => {
-  array = makeArray($("input-kind").value, +$("input-size").value);
+  arraySeed = newSeed();
+  buildArray();
+  reload();
+};
+const newGrid = (kind) => {
+  mapKind = kind;
+  mapSeed = newSeed();
+  buildGrid();
   reload();
 };
 $("input-kind").append(...Object.entries(INPUTS).map(([id, name]) => new Option(name, id)));
 $("input-kind").addEventListener("change", newArray);
 $("input-size").addEventListener("change", newArray);
 $("new-array").addEventListener("click", newArray);
-$("new-terrain").addEventListener("click", () => { grid = makeTerrain(ROWS, COLS); reload(); });
-$("new-maze").addEventListener("click", () => { grid = makeMaze(ROWS, COLS); reload(); });
-$("clear-grid").addEventListener("click", () => { grid = emptyGrid(ROWS, COLS); reload(); });
+$("new-terrain").addEventListener("click", () => newGrid("terrain"));
+$("new-maze").addEventListener("click", () => newGrid("maze"));
+$("clear-grid").addEventListener("click", () => newGrid("empty"));
+$("share").addEventListener("click", async () => {
+  const label = $("share").textContent;
+  try {
+    await navigator.clipboard.writeText(location.href);
+    $("share").textContent = "Kopyalandı";
+  } catch {
+    $("share").textContent = "Adres çubuğundan kopyalayın";
+  }
+  setTimeout(() => { $("share").textContent = label; }, 2000);
+});
 for (const form of document.forms) form.addEventListener("submit", (event) => event.preventDefault());
 for (const button of document.querySelectorAll("[data-mode]")) {
   button.addEventListener("click", () => { mode = button.dataset.mode; setupMode(); });
@@ -307,5 +343,19 @@ addEventListener("keydown", (event) => {
 addEventListener("resize", draw);
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { readColors(); draw(); });
 
+const shared = readShare(location.search, {
+  mode, sorts: chosen.sort, paths: chosen.path, kind: "random", size: 40, arraySeed, map: mapKind, mapSeed,
+}, {
+  sorts: Object.keys(SORTS), paths: Object.keys(PATHS), kinds: Object.keys(INPUTS),
+  sizes: [...$("input-size").options].map((option) => +option.value),
+});
+({ mode, arraySeed, mapSeed } = shared);
+mapKind = shared.map;
+chosen.sort = shared.sorts;
+chosen.path = shared.paths;
+$("input-kind").value = shared.kind;
+$("input-size").value = shared.size;
+buildArray();
+buildGrid();
 readColors();
 setupMode();
