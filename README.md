@@ -8,7 +8,7 @@
 
 | Konu | Algoritmalar |
 |---|---|
-| Sıralama | Kabarcık, seçmeli, eklemeli, birleştirmeli, hızlı, yığın |
+| Sıralama | Kabarcık, seçmeli, eklemeli, Shell, birleştirmeli, hızlı, yığın |
 | Yol bulma | BFS, DFS, Dijkstra, A* |
 
 - Her adımda sözde kodun çalışan satırı vurgulanır.

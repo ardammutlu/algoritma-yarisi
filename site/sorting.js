@@ -79,6 +79,21 @@ function* quick(a, lo = 0, hi = a.length - 1) {
   yield* quick(a, border + 1, hi);
 }
 
+// Aralıklı eklemeli sıralama; aralıklar Knuth dizisi: ... 40, 13, 4, 1
+function* shell(a) {
+  let gap = 1;
+  while (gap < a.length / 3) gap = 3 * gap + 1;
+  for (; gap >= 1; gap = (gap - 1) / 3) {
+    for (let i = gap; i < a.length; i++) {
+      for (let j = i; j >= gap; j -= gap) {
+        yield ["compare", j - gap, j, 3];
+        if (a[j - gap] <= a[j]) break;
+        yield* swap(a, j - gap, j, 4);
+      }
+    }
+  }
+}
+
 function* siftDown(a, root, size) {
   for (;;) {
     let child = 2 * root + 1;
@@ -153,6 +168,16 @@ export const SORTS = {
       "      a[i] ile a[sınır]'ı değiştir, sınır++",
       "  pivotu sınıra koy",
       "  sınırın iki yanını ayrı ayrı sırala",
+    ],
+  },
+  shell: {
+    name: "Shell", run: shell, average: "O(n^1,25) civarı", worst: "O(n^1,5)", space: "O(1)",
+    code: [
+      "aralık = 1; aralık < n/3 oldukça aralık = 3·aralık + 1",
+      "aralık ≥ 1 oldukça, her turda aralığı küçült:",
+      "  i = aralık'tan n-1'e kadar, j = i'den aralık'ar geri:",
+      "    a[j-aralık] ≤ a[j] ise dur",
+      "    a[j-aralık] ile a[j]'yi değiştir",
     ],
   },
   heap: {

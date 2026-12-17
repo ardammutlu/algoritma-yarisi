@@ -35,6 +35,16 @@ test("bilinen karşılaştırma sayıları", () => {
   assert.equal(count("insertion", sorted), 19);
   assert.equal(count("selection", sorted), 190);
   assert.equal(count("quick", sorted), 190); // sıralı girdi hızlı sıralamanın en kötü hali
+  assert.equal(count("shell", sorted), 7 + 16 + 19); // aralık 13, 4 ve 1 turları, hiç değişim yok
+});
+
+test("Shell sıralaması ters dizide eklemeliden çok daha az karşılaştırır", () => {
+  const input = makeArray("reversed", 80);
+  const count = (id) => {
+    const steps = [...SORTS[id].run([...input])];
+    return replaySort(input, steps, steps.length).comparisons;
+  };
+  assert.ok(count("shell") * 4 < count("insertion"));
 });
 
 test("geri sarma önceki ana döner", () => {
