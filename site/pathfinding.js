@@ -109,6 +109,24 @@ const bestFirst = (heuristic) => function* (grid) {
   }
 };
 
+// Yalnızca hedefe uzaklığa bakar; o ana kadarki maliyeti hiç hesaba katmaz.
+function* greedy(grid) {
+  const from = new Map([[grid.start, null]]), queue = new PriorityQueue();
+  let order = 0;
+  queue.push(grid.start, [0, order++]);
+  while (queue.size) {
+    const cell = queue.pop();
+    yield ["visit", cell, 2];
+    if (cell === grid.goal) return yield* tracePath(from, grid, 3);
+    for (const next of neighbors(grid, cell)) {
+      if (from.has(next)) continue;
+      from.set(next, cell);
+      queue.push(next, [manhattan(grid, next, grid.goal), order++]);
+      yield ["open", next, 4];
+    }
+  }
+}
+
 const END = ["    hedefse yolu geri izle ve bitir"];
 export const PATHS = {
   bfs: {
@@ -129,6 +147,16 @@ export const PATHS = {
       "    hücre = yığının tepesindeki",
       ...END,
       "    görülmemiş komşuları yığının tepesine ekle",
+    ],
+  },
+  greedy: {
+    name: "Açgözlü (en iyi önce)", run: greedy, weighted: false, optimal: "Garanti yok",
+    code: [
+      "öncelik kuyruğuna başlangıcı koy",
+      "kuyruk boşalana kadar:",
+      "    hücre = hedefe uzaklığı en düşük olan",
+      ...END,
+      "    görülmemiş komşuları uzaklıklarıyla kuyruğa ekle",
     ],
   },
   dijkstra: {

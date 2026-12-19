@@ -56,6 +56,24 @@ test("A* Dijkstra'dan fazla hücre incelemez", () => {
   assert.ok(solve("astar", grid).visited.size < solve("dijkstra", grid).visited.size);
 });
 
+test("açgözlü arama az hücre inceler ama en kısa yolu kaçırabilir", () => {
+  const rows = [
+    "B...#....",
+    "..#...#..",
+    "..####H..",
+    ".........",
+  ];
+  const map = rows.join("");
+  const grid = {
+    rows: rows.length, cols: rows[0].length, cells: [...map].map((c) => (c === "#" ? WALL : ROAD)),
+    start: map.indexOf("B"), goal: map.indexOf("H"),
+  };
+  const greedy = solve("greedy", grid), astar = solve("astar", grid);
+  assert.equal(astar.path.length - 1, 10);
+  assert.equal(greedy.path.length - 1, 12);
+  assert.ok(greedy.visited.size < astar.visited.size);
+});
+
 test("hedef kapalıysa yol yok", () => {
   const grid = emptyGrid(5, 7);
   for (const n of neighbors(grid, grid.goal)) grid.cells[n] = WALL;
