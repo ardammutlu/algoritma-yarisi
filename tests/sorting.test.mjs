@@ -47,6 +47,18 @@ test("Shell sıralaması ters dizide eklemeliden çok daha az karşılaştırır
   assert.ok(count("shell") * 4 < count("insertion"));
 });
 
+test("taraklı sıralama ters dizide kabarcıktan çok daha az karşılaştırır", () => {
+  const input = makeArray("reversed", 80);
+  const count = (id) => {
+    const steps = [...SORTS[id].run([...input])];
+    return replaySort(input, steps, steps.length).comparisons;
+  };
+  assert.ok(count("comb") * 3 < count("bubble"));
+  const sorted = Array.from({ length: 20 }, (_, i) => i + 1);
+  const steps = [...SORTS.comb.run([...sorted])];
+  assert.equal(steps.filter(([type]) => type === "swap").length, 0); // sıralı dizide değişim yok
+});
+
 test("sayarak sıralama hiç karşılaştırma yapmaz", () => {
   const input = makeArray("few", 40), steps = [...SORTS.counting.run([...input])];
   const state = replaySort(input, steps, steps.length);

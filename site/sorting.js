@@ -95,6 +95,24 @@ function* shell(a) {
   }
 }
 
+// Kabarcığın uzak elemanları karşılaştıran hali: aralık her turda 1,3'e bölünür,
+// 1'e inince değişim kalmayana kadar kabarcık turları yapılır. Dizinin sonundaki
+// küçük değerler ("kaplumbağalar") tek tek değil, büyük atlamalarla öne gelir.
+function* comb(a) {
+  let gap = a.length, sorted = false;
+  while (!sorted) {
+    gap = Math.max(1, Math.floor(gap / 1.3));
+    sorted = gap === 1;
+    for (let i = 0; i + gap < a.length; i++) {
+      yield ["compare", i, i + gap, 3];
+      if (a[i] > a[i + gap]) {
+        yield* swap(a, i, i + gap, 4);
+        sorted = false;
+      }
+    }
+  }
+}
+
 // Değerleri karşılaştırmadan sayar; değerler negatif olmayan tam sayı olmalı.
 function* counting(a) {
   const counts = [];
@@ -143,6 +161,16 @@ export const SORTS = {
       "    a[i] > a[i+1] ise",
       "      yerlerini değiştir",
       "  hiç değişim olmadıysa bitir",
+    ],
+  },
+  comb: {
+    name: "Taraklı", run: comb, average: "O(n log n) civarı", worst: "O(n²)", space: "O(1)",
+    code: [
+      "aralık = n",
+      "aralık > 1 ya da son turda değişim olduysa:",
+      "  aralık = max(1, ⌊aralık / 1,3⌋)",
+      "  i = 0'dan n-aralık-1'e kadar: a[i] > a[i+aralık] ise",
+      "    a[i] ile a[i+aralık]'ı değiştir",
     ],
   },
   selection: {
