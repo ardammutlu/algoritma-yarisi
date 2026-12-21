@@ -95,6 +95,27 @@ function* shell(a) {
   }
 }
 
+// Kabarcığın iki yönlü hali: bir tur sağa büyüğü, bir tur sola küçüğü taşır.
+// Sona düşmüş küçük bir değer, kabarcıkta n tur sürerken burada tek turda başa gelir.
+function* cocktail(a) {
+  let lo = 0, hi = a.length - 1;
+  while (lo < hi) {
+    let last = lo;
+    for (let i = lo; i < hi; i++) {
+      yield ["compare", i, i + 1, 2];
+      if (a[i] > a[i + 1]) { yield* swap(a, i, i + 1, 3); last = i; }
+    }
+    hi = last;
+    if (lo >= hi) return;
+    last = hi;
+    for (let i = hi; i > lo; i--) {
+      yield ["compare", i - 1, i, 5];
+      if (a[i - 1] > a[i]) { yield* swap(a, i - 1, i, 6); last = i; }
+    }
+    lo = last;
+  }
+}
+
 // Kabarcığın uzak elemanları karşılaştıran hali: aralık her turda 1,3'e bölünür,
 // 1'e inince değişim kalmayana kadar kabarcık turları yapılır. Dizinin sonundaki
 // küçük değerler ("kaplumbağalar") tek tek değil, büyük atlamalarla öne gelir.
@@ -161,6 +182,18 @@ export const SORTS = {
       "    a[i] > a[i+1] ise",
       "      yerlerini değiştir",
       "  hiç değişim olmadıysa bitir",
+    ],
+  },
+  cocktail: {
+    name: "Kokteyl", run: cocktail, average: "O(n²)", worst: "O(n²)", space: "O(1)",
+    code: [
+      "sol = 0, sağ = n-1; sol < sağ oldukça:",
+      "  i = sol'dan sağ-1'e kadar (ileri):",
+      "    a[i] > a[i+1] ise",
+      "      yerlerini değiştir; sağ = son değişim yeri",
+      "  i = sağ'dan sol+1'e kadar (geri):",
+      "    a[i-1] > a[i] ise",
+      "      yerlerini değiştir; sol = son değişim yeri",
     ],
   },
   comb: {

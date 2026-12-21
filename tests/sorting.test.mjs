@@ -59,6 +59,19 @@ test("taraklı sıralama ters dizide kabarcıktan çok daha az karşılaştırı
   assert.equal(steps.filter(([type]) => type === "swap").length, 0); // sıralı dizide değişim yok
 });
 
+test("kokteyl sıralama sona düşmüş küçük değeri tek turda başa getirir", () => {
+  const input = [...Array.from({ length: 30 }, (_, i) => i + 2), 1]; // 2, 3, ... 31, 1
+  const count = (id) => {
+    const steps = [...SORTS[id].run([...input])];
+    return replaySort(input, steps, steps.length).comparisons;
+  };
+  assert.equal(count("cocktail"), 30 + 29 + 28); // ileri tur, geri tur, değişimsiz doğrulama turu
+  assert.equal(count("bubble"), 30 * 31 / 2); // küçük değer her turda bir adım ilerler
+  const sorted = Array.from({ length: 20 }, (_, i) => i + 1);
+  const steps = [...SORTS.cocktail.run([...sorted])];
+  assert.equal(steps.length, 19); // sıralı dizide tek ileri tur yeter
+});
+
 test("sayarak sıralama hiç karşılaştırma yapmaz", () => {
   const input = makeArray("few", 40), steps = [...SORTS.counting.run([...input])];
   const state = replaySort(input, steps, steps.length);
