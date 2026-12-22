@@ -51,6 +51,19 @@ test("BFS en az adımı bulur ama çamuru umursamaz", () => {
   assert.ok(dijkstra.cost < bfs.cost);
 });
 
+test("iki yönlü BFS de en az adımı bulur, boş haritada daha az hücre inceler", () => {
+  for (let k = 0; k < 200; k++) {
+    const grid = k % 2 ? makeTerrain(17, 31) : makeMaze(17, 31);
+    const both = solve("bidirectional", grid).path;
+    assert.equal(both.length, solve("bfs", grid).path.length);
+    assert.equal(new Set(both).size, both.length); // buluşma hücresi iki kez yazılmaz
+  }
+  const grid = emptyGrid(17, 31);
+  assert.ok(solve("bidirectional", grid).visited.size < solve("bfs", grid).visited.size);
+  const next = { ...emptyGrid(5, 7), start: 8, goal: 9 }; // yan yana
+  assert.deepEqual(solve("bidirectional", next).path, [8, 9]);
+});
+
 test("A* Dijkstra'dan fazla hücre incelemez", () => {
   const grid = emptyGrid(17, 31);
   assert.ok(solve("astar", grid).visited.size < solve("dijkstra", grid).visited.size);

@@ -68,6 +68,33 @@ function* bfs(grid) {
   }
 }
 
+// Başlangıçtan ve hedeften aynı anda yayılır, sırayla birer katman ilerler.
+// Her tur bir katmanın tamamını kapsadığı için ilk buluşma en az adımlı yolu verir.
+function* bidirectional(grid) {
+  const sides = [grid.start, grid.goal].map((cell) => ({ from: new Map([[cell, null]]), layer: [cell] }));
+  for (let turn = 0; sides[0].layer.length && sides[1].layer.length; turn = 1 - turn) {
+    const side = sides[turn], other = sides[1 - turn], layer = side.layer;
+    side.layer = [];
+    for (const cell of layer) {
+      yield ["visit", cell, 2];
+      for (const next of neighbors(grid, cell)) {
+        if (other.from.has(next)) {
+          const path = [];
+          const [left, right] = turn ? [next, cell] : [cell, next];
+          for (let c = left; c !== null; c = sides[0].from.get(c)) path.unshift(c);
+          for (let c = right; c !== null; c = sides[1].from.get(c)) path.push(c);
+          for (const c of path) yield ["path", c, 3];
+          return;
+        }
+        if (side.from.has(next)) continue;
+        side.from.set(next, cell);
+        side.layer.push(next);
+        yield ["open", next, 4];
+      }
+    }
+  }
+}
+
 function* dfs(grid) {
   const from = new Map(), visited = new Set(), stack = [[grid.start, null]];
   while (stack.length) {
@@ -137,6 +164,16 @@ export const PATHS = {
       "    hücre = kuyruğun başındaki",
       ...END,
       "    görülmemiş komşuları kuyruğun sonuna ekle",
+    ],
+  },
+  bidirectional: {
+    name: "İki yönlü BFS", run: bidirectional, weighted: false, optimal: "En az adım",
+    code: [
+      "başlangıca ve hedefe birer kuyruk kur",
+      "ikisi de doluyken sırayla birer katman ilerlet:",
+      "    hücre = sıradaki kuyruğun başındaki",
+      "    komşusunu öbür arama gördüyse yolları birleştir ve bitir",
+      "    görülmemiş komşuları kendi kuyruğunun sonuna ekle",
     ],
   },
   dfs: {

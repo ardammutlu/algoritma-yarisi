@@ -9,7 +9,7 @@
 | Konu | Algoritmalar |
 |---|---|
 | Sıralama | Kabarcık, kokteyl, taraklı, seçmeli, eklemeli, Shell, birleştirmeli, hızlı, yığın, sayarak |
-| Yol bulma | BFS, DFS, açgözlü (en iyi önce), Dijkstra, A* |
+| Yol bulma | BFS, iki yönlü BFS, DFS, açgözlü (en iyi önce), Dijkstra, A* |
 
 - Her adımda sözde kodun çalışan satırı vurgulanır.
 - Karşılaştırma, yazma, incelenen hücre ve yol maliyeti sayılır.
@@ -24,6 +24,7 @@
 - **Sayarak sıralama ile herhangi biri.** Sayarak sıralama hiç karşılaştırma yapmaz; her elemanı bir kez okur, bir kez yazar.
 - **Ters sıralı dizide hızlı ve birleştirmeli sıralama.** Pivot hep uçtan seçildiği için hızlı sıralama O(n²)'ye düşer.
 - **Çamurlu arazide BFS ve Dijkstra.** BFS daha kısa, Dijkstra daha ucuz yolu bulabilir.
+- **Boş haritada BFS ve iki yönlü BFS.** İkisi de en az adımlı yolu bulur; iki yönlü arama başlangıçtan ve hedeften yayılıp ortada buluştuğu için daha az hücre inceler.
 - **Boş haritada Dijkstra ve A\*.** İkisi de en ucuz yolu bulur, A* çok daha az hücre inceler.
 - **Arazide açgözlü arama ve A\*.** Açgözlü arama yalnızca hedefe uzaklığa bakar; genelde çok daha az hücre inceler ama çoğu zaman daha pahalı bir yol bulur.
 
