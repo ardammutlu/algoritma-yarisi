@@ -14,7 +14,7 @@
 - Her adımda sözde kodun çalışan satırı vurgulanır.
 - Karşılaştırma, yazma, incelenen hücre ve yol maliyeti sayılır.
 - Haritaya duvar ve çamur çizilebilir; başlangıç ve hedef sürüklenebilir.
-- Boşluk tuşu oynatır, ok tuşları bir adım ilerletir ya da geri alır.
+- Boşluk tuşu oynatır, ok tuşları (düğmelere tıkladıktan sonra da) bir adım ilerletir ya da geri alır.
 
 ## Denenecek karşılaştırmalar
 
@@ -39,6 +39,7 @@ Her algoritma, yaptığı her işlemi bildiren bir JavaScript üreteci (`functio
 site/sorting.js      sıralama algoritmaları
 site/share.js        paylaşılabilir bağlantı ve tohumlu rastgele sayı
 site/pathfinding.js  yol bulma, labirent ve arazi üretimi
+site/keys.js         klavye kısayolları
 site/app.js          arayüz ve çizim
 tests/               Node testleri
 ```

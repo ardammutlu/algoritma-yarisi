@@ -1,5 +1,6 @@
 import { INPUTS, SORTS, makeArray, replaySort } from "./sorting.js";
 import { MUD, PATHS, ROAD, WALL, emptyGrid, makeMaze, makeTerrain, replayPath } from "./pathfinding.js";
+import { shortcut } from "./keys.js";
 import { newSeed, readShare, seededRandom, writeShare } from "./share.js";
 
 const ROWS = 17, COLS = 31;
@@ -333,10 +334,10 @@ $("back").addEventListener("click", () => seek(position - 1));
 $("forward").addEventListener("click", () => seek(position + 1));
 $("position").addEventListener("input", () => seek(+$("position").value));
 addEventListener("keydown", (event) => {
-  if (event.target.closest("input, select, button") || event.ctrlKey || event.metaKey || event.altKey) return;
-  if (event.key === " ") toggle();
-  else if (event.key === "ArrowRight") seek(position + 1);
-  else if (event.key === "ArrowLeft") seek(position - 1);
+  const action = shortcut(event);
+  if (action === "toggle") toggle();
+  else if (action === "next") seek(position + 1);
+  else if (action === "previous") seek(position - 1);
   else return;
   event.preventDefault();
 });
