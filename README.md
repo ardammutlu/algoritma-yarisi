@@ -34,7 +34,7 @@ Yarış, adım sayısını karşılaştırır. Gerçek çalışma süresi önbel
 
 ## Nasıl çalışıyor
 
-Adres çubuğu yarışın ayarlarını tutar (`?mod=siralama&a=shell&b=quick&dizi=nearly&n=80&tohum=q1w2`). Diziler ve haritalar bu tohumdan üretildiği için bağlantıyı açan kişi aynı yarışı görür. Haritaya elle çizilen duvarlar bağlantıya girmez.
+Adres çubuğu yarışın ayarlarını tutar (`?mod=siralama&a=shell&b=quick&dizi=nearly&n=80&tohum=q1w2`). Diziler ve haritalar bu tohumdan üretildiği için bağlantıyı açan kişi aynı yarışı görür. Haritaya elle çizilenler de, tohumdan üretilen haritadan farkı olarak, bağlantıya eklenir (`&cizim=…`).
 
 Her algoritma, yaptığı her işlemi bildiren bir JavaScript üreteci (`function*`). Adımlar baştan bir listeye alınır; ekrandaki görüntü, listenin ilk *k* adımı yeniden uygulanarak bulunur. Geri sarma da bu sayede ayrıca kod gerektirmez.
 

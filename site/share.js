@@ -17,6 +17,36 @@ export function seededRandom(seed) {
 
 export const newSeed = (random = Math.random) => Math.floor(random() * 36 ** 6).toString(36);
 
+// Elle çizilen değişiklikler, tohumdan üretilen haritadan farkı olarak yazılır: her
+// değişiklik üç karakterdir, iki karakter hücre (36 tabanında) ve bir karakter tür.
+// Tür, hücrenin yeni değeri (0 duvar, 1 yol, 5 çamur), "b" başlangıç ya da "h" hedeftir.
+const EDITS = /^(?:[0-9a-z]{2}[015bh])+$/;
+const cellCode = (cell) => cell.toString(36).padStart(2, "0");
+
+export function writeEdits(base, grid) {
+  let text = "";
+  grid.cells.forEach((kind, cell) => { if (kind !== base.cells[cell]) text += cellCode(cell) + kind; });
+  if (grid.start !== base.start) text += `${cellCode(grid.start)}b`;
+  if (grid.goal !== base.goal) text += `${cellCode(grid.goal)}h`;
+  return text;
+}
+
+// Haritanın değiştirilmiş kopyasını verir; metin bu haritaya uymuyorsa haritayı olduğu gibi bırakır.
+export function applyEdits(base, text) {
+  if (!text || !EDITS.test(text)) return base;
+  const grid = { ...base, cells: [...base.cells] };
+  for (const [edit] of text.matchAll(/.{3}/g)) {
+    const cell = parseInt(edit.slice(0, 2), 36), kind = edit[2];
+    if (cell >= grid.cells.length) return base;
+    if (kind === "b") grid.start = cell;
+    else if (kind === "h") grid.goal = cell;
+    else grid.cells[cell] = +kind;
+  }
+  if (grid.start === grid.goal) return base;
+  for (const end of [grid.start, grid.goal]) if (!grid.cells[end]) grid.cells[end] = 1; // duvarın içinde kalmasın
+  return grid;
+}
+
 const MODES = { siralama: "sort", yol: "path" };
 const MAPS = { arazi: "terrain", labirent: "maze", bos: "empty" };
 const invert = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [v, k]));
@@ -33,6 +63,7 @@ export function writeShare(s) {
   } else {
     q.set("harita", invert(MAPS)[s.map]);
     if (s.map !== "empty") q.set("tohum", s.mapSeed);
+    if (s.edits) q.set("cizim", s.edits);
   }
   return `?${q}`;
 }
@@ -56,6 +87,7 @@ export function readShare(search, defaults, options) {
     const map = MAPS[q.get("harita")];
     if (map) s.map = map;
     if (validSeed) s.mapSeed = seed;
+    if (EDITS.test(q.get("cizim") ?? "")) s.edits = q.get("cizim");
   }
   return s;
 }

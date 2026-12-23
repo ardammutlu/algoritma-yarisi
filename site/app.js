@@ -1,7 +1,7 @@
 import { INPUTS, SORTS, makeArray, replaySort } from "./sorting.js";
 import { MUD, PATHS, ROAD, WALL, emptyGrid, makeMaze, makeTerrain, replayPath } from "./pathfinding.js";
 import { shortcut } from "./keys.js";
-import { newSeed, readShare, seededRandom, writeShare } from "./share.js";
+import { applyEdits, newSeed, readShare, seededRandom, writeEdits, writeShare } from "./share.js";
 
 const ROWS = 17, COLS = 31;
 const $ = (id) => document.getElementById(id);
@@ -86,14 +86,16 @@ function buildArray() {
   array = makeArray($("input-kind").value, +$("input-size").value, seededRandom(arraySeed));
 }
 
-function buildGrid() {
-  grid = MAPS[mapKind](ROWS, COLS, seededRandom(mapSeed));
+const seededGrid = () => MAPS[mapKind](ROWS, COLS, seededRandom(mapSeed));
+
+function buildGrid(edits = "") {
+  grid = applyEdits(seededGrid(), edits);
 }
 
 function saveShare() {
   history.replaceState(null, "", writeShare({
     mode, sorts: chosen.sort, paths: chosen.path, kind: $("input-kind").value,
-    size: +$("input-size").value, arraySeed, map: mapKind, mapSeed,
+    size: +$("input-size").value, arraySeed, map: mapKind, mapSeed, edits: writeEdits(seededGrid(), grid),
   }));
 }
 
@@ -291,7 +293,10 @@ for (const { canvas } of lanes) {
     else previous = cell;
   });
   canvas.addEventListener("pointermove", (event) => { if (drag !== null) apply(cellAt(event)); });
-  for (const type of ["pointerup", "pointercancel"]) canvas.addEventListener(type, () => { drag = null; });
+  for (const type of ["pointerup", "pointercancel"]) canvas.addEventListener(type, () => {
+    if (drag !== null) saveShare(); // her hücrede değil, çizim bitince: tarayıcılar sık adres değişimini engeller
+    drag = null;
+  });
 }
 
 // ---- Olaylar ----
@@ -357,6 +362,6 @@ chosen.path = shared.paths;
 $("input-kind").value = shared.kind;
 $("input-size").value = shared.size;
 buildArray();
-buildGrid();
+buildGrid(shared.edits);
 readColors();
 setupMode();

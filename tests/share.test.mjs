@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { makeArray } from "../site/sorting.js";
-import { newSeed, readShare, seededRandom, writeShare } from "../site/share.js";
+import { MUD, ROAD, WALL, emptyGrid, makeTerrain } from "../site/pathfinding.js";
+import { applyEdits, newSeed, readShare, seededRandom, writeEdits, writeShare } from "../site/share.js";
 
 const defaults = {
   mode: "sort", sorts: ["bubble", "quick"], paths: ["bfs", "astar"],
@@ -40,6 +41,34 @@ test("yol bulma yarışı bağlantıya yazılır ve geri okunur", () => {
   assert.equal(query, "?mod=yol&a=dijkstra&b=astar&harita=labirent&tohum=m4z3");
   assert.deepEqual(readShare(query, defaults, options), state);
   assert.equal(writeShare({ ...state, map: "empty" }), "?mod=yol&a=dijkstra&b=astar&harita=bos");
+});
+
+test("elle çizilen harita bağlantıya yazılır ve geri okunur", () => {
+  const base = () => makeTerrain(17, 31, seededRandom("m4z3"));
+  const grid = base();
+  grid.cells[0] = grid.cells[0] === WALL ? MUD : WALL;
+  grid.cells[526] = grid.cells[526] === MUD ? ROAD : MUD;
+  [grid.start, grid.goal] = [40, 500];
+  grid.cells[40] = grid.cells[500] = ROAD;
+  const edits = writeEdits(base(), grid);
+  const query = writeShare({ ...defaults, mode: "path", mapSeed: "m4z3", edits });
+  const read = readShare(query, defaults, options);
+  assert.equal(read.edits, edits);
+  assert.deepEqual(applyEdits(base(), read.edits), grid);
+});
+
+test("çizilmemiş harita bağlantıyı uzatmaz", () => {
+  assert.equal(writeEdits(emptyGrid(17, 31), emptyGrid(17, 31)), "");
+  assert.ok(!writeShare({ ...defaults, mode: "path", edits: "" }).includes("cizim"));
+});
+
+test("bozuk çizim haritayı bozmaz", () => {
+  const grid = emptyGrid(17, 31);
+  assert.equal(readShare("?mod=yol&cizim=<script>", defaults, options).edits, undefined);
+  for (const text of ["", "0", "000x", "009", "zz0", "05b05h"]) assert.deepEqual(applyEdits(grid, text), grid, text);
+  const buried = applyEdits(grid, "050" + "05b"); // başlangıç duvarın içine konamaz
+  assert.equal(buried.start, 5);
+  assert.equal(buried.cells[5], ROAD);
 });
 
 test("bozuk bağlantı varsayılanlara döner", () => {
