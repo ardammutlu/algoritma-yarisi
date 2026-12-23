@@ -136,6 +136,11 @@ const bestFirst = (heuristic) => function* (grid) {
   }
 };
 
+// Ağırlıklı A*: tahmini WEIGHT katı sayar, hedefe daha doğrudan gider. Bulduğu yol
+// en ucuz olmayabilir ama maliyeti hiçbir zaman en ucuzun WEIGHT katını aşmaz.
+export const WEIGHT = 2;
+const weightedManhattan = (grid, a, b) => WEIGHT * manhattan(grid, a, b);
+
 // Yalnızca hedefe uzaklığa bakar; o ana kadarki maliyeti hiç hesaba katmaz.
 function* greedy(grid) {
   const from = new Map([[grid.start, null]]), queue = new PriorityQueue();
@@ -216,6 +221,18 @@ export const PATHS = {
       ...END,
       "    her komşu için yeni maliyeti hesapla",
       "    daha ucuzsa maliyet + uzaklıkla kuyruğa ekle",
+    ],
+  },
+  weightedAstar: {
+    name: "Ağırlıklı A*", run: bestFirst(weightedManhattan), weighted: true,
+    optimal: `En ucuzun en çok ${WEIGHT} katı`,
+    code: [
+      "öncelik kuyruğuna başlangıcı koy",
+      "kuyruk boşalana kadar:",
+      `    hücre = maliyet + ${WEIGHT} · hedefe uzaklığı en düşük olan`,
+      ...END,
+      "    her komşu için yeni maliyeti hesapla",
+      `    daha ucuzsa maliyet + ${WEIGHT} · uzaklıkla kuyruğa ekle`,
     ],
   },
 };

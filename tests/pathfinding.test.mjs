@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  MUD, PATHS, PriorityQueue, ROAD, WALL, emptyGrid, makeMaze, makeTerrain, neighbors, replayPath,
+  MUD, PATHS, PriorityQueue, ROAD, WALL, WEIGHT, emptyGrid, makeMaze, makeTerrain, neighbors, replayPath,
 } from "../site/pathfinding.js";
+import { seededRandom } from "../site/share.js";
 
 const solve = (id, grid) => {
   const steps = [...PATHS[id].run(grid)];
@@ -35,7 +36,8 @@ test("bulunan yollar geçerli, Dijkstra ve A* en ucuzu bulur", () => {
       assert.equal(path[0], grid.start);
       assert.equal(path.at(-1), grid.goal);
       for (let i = 1; i < path.length; i++) assert.ok(neighbors(grid, path[i - 1]).includes(path[i]));
-      if (PATHS[id].weighted) assert.equal(cost, best, id);
+      if (id === "weightedAstar") assert.ok(cost >= best && cost <= WEIGHT * best);
+      else if (PATHS[id].weighted) assert.equal(cost, best, id);
       else assert.ok(cost >= best);
     }
   }
@@ -67,6 +69,20 @@ test("iki yönlü BFS de en az adımı bulur, boş haritada daha az hücre incel
 test("A* Dijkstra'dan fazla hücre incelemez", () => {
   const grid = emptyGrid(17, 31);
   assert.ok(solve("astar", grid).visited.size < solve("dijkstra", grid).visited.size);
+});
+
+test("ağırlıklı A* daha az hücre inceler, daha pahalı yol bulabilir ama sınırı aşmaz", () => {
+  let visited = 0, astarVisited = 0, worse = 0;
+  for (let k = 0; k < 300; k++) {
+    const grid = makeTerrain(17, 31, seededRandom(`arazi${k}`));
+    const weighted = solve("weightedAstar", grid), astar = solve("astar", grid);
+    assert.ok(weighted.cost <= WEIGHT * astar.cost);
+    visited += weighted.visited.size;
+    astarVisited += astar.visited.size;
+    if (weighted.cost > astar.cost) worse++;
+  }
+  assert.ok(visited < astarVisited);
+  assert.ok(worse > 0);
 });
 
 test("açgözlü arama az hücre inceler ama en kısa yolu kaçırabilir", () => {

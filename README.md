@@ -9,7 +9,7 @@
 | Konu | Algoritmalar |
 |---|---|
 | Sıralama | Kabarcık, kokteyl, taraklı, seçmeli, eklemeli, ikili eklemeli, Shell, birleştirmeli, hızlı, yığın, sayarak |
-| Yol bulma | BFS, iki yönlü BFS, DFS, açgözlü (en iyi önce), Dijkstra, A* |
+| Yol bulma | BFS, iki yönlü BFS, DFS, açgözlü (en iyi önce), Dijkstra, A*, ağırlıklı A* |
 
 - Her adımda sözde kodun çalışan satırı vurgulanır.
 - Karşılaştırma, yazma, incelenen hücre ve yol maliyeti sayılır.
@@ -28,6 +28,7 @@
 - **Boş haritada BFS ve iki yönlü BFS.** İkisi de en az adımlı yolu bulur; iki yönlü arama başlangıçtan ve hedeften yayılıp ortada buluştuğu için daha az hücre inceler.
 - **Boş haritada Dijkstra ve A\*.** İkisi de en ucuz yolu bulur, A* çok daha az hücre inceler.
 - **Arazide açgözlü arama ve A\*.** Açgözlü arama yalnızca hedefe uzaklığa bakar; genelde çok daha az hücre inceler ama çoğu zaman daha pahalı bir yol bulur.
+- **Arazide A\* ve ağırlıklı A\*.** Ağırlıklı A* hedefe uzaklığı iki kat sayar; daha az hücre inceler, bulduğu yol en ucuzun en çok iki katı pahalı olur.
 
 Yarış, adım sayısını karşılaştırır. Gerçek çalışma süresi önbellek ve dil gibi etkenlere de bağlıdır.
 
