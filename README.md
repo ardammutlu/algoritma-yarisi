@@ -8,7 +8,7 @@
 
 | Konu | Algoritmalar |
 |---|---|
-| Sıralama | Kabarcık, kokteyl, taraklı, seçmeli, eklemeli, Shell, birleştirmeli, hızlı, yığın, sayarak |
+| Sıralama | Kabarcık, kokteyl, taraklı, seçmeli, eklemeli, ikili eklemeli, Shell, birleştirmeli, hızlı, yığın, sayarak |
 | Yol bulma | BFS, iki yönlü BFS, DFS, açgözlü (en iyi önce), Dijkstra, A* |
 
 - Her adımda sözde kodun çalışan satırı vurgulanır.
@@ -19,6 +19,7 @@
 ## Denenecek karşılaştırmalar
 
 - **Neredeyse sıralı dizide eklemeli ve hızlı sıralama.** Genelde yavaş bilinen eklemeli sıralama burada öne geçer.
+- **Ters sıralı dizide eklemeli ve ikili eklemeli sıralama.** İkili arama karşılaştırmaları çok azaltır, yazma sayısı ise aynı kalır. Neredeyse sıralı dizide tersine, düz eklemeli daha az karşılaştırır.
 - **Neredeyse sıralı dizide kabarcık ve kokteyl sıralama.** Kokteyl sıralama sola doğru da tur attığı için yerinden kaymış küçük değerleri bir turda geri getirir.
 - **Ters sıralı dizide kabarcık ve taraklı sıralama.** Taraklı sıralama kabarcığın aynısıdır, yalnızca önce uzaktaki elemanları karşılaştırır; sondaki küçük değerler tek adımda öne atlar.
 - **Sayarak sıralama ile herhangi biri.** Sayarak sıralama hiç karşılaştırma yapmaz; her elemanı bir kez okur, bir kez yazar.

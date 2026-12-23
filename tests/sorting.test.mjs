@@ -72,6 +72,23 @@ test("kokteyl sıralama sona düşmüş küçük değeri tek turda başa getirir
   assert.equal(steps.length, 19); // sıralı dizide tek ileri tur yeter
 });
 
+test("ikili eklemeli sıralama az karşılaştırır ama eklemeli kadar yazar", () => {
+  const run = (id, input) => {
+    const steps = [...SORTS[id].run([...input])];
+    return replaySort(input, steps, steps.length);
+  };
+  for (const kind of Object.keys(INPUTS)) {
+    const input = makeArray(kind, 80);
+    const binary = run("binaryInsertion", input), linear = run("insertion", input);
+    assert.equal(binary.writes, linear.writes, kind);
+    assert.ok(binary.comparisons <= 79 * 7, kind); // her ekleme en çok ⌈log₂ 80⌉ = 7 karşılaştırma
+  }
+  const reversed = makeArray("reversed", 80);
+  assert.ok(run("binaryInsertion", reversed).comparisons * 6 < run("insertion", reversed).comparisons);
+  const sorted = Array.from({ length: 80 }, (_, i) => i + 1); // sıralı dizide düz eklemeli kazanır
+  assert.ok(run("insertion", sorted).comparisons < run("binaryInsertion", sorted).comparisons);
+});
+
 test("sayarak sıralama hiç karşılaştırma yapmaz", () => {
   const input = makeArray("few", 40), steps = [...SORTS.counting.run([...input])];
   const state = replaySort(input, steps, steps.length);

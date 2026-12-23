@@ -46,6 +46,21 @@ function* insertion(a) {
   }
 }
 
+// Eklemelinin, yeri ikili aramayla bulan hali. Karşılaştırma n·log n'e iner ama
+// elemanlar yine birer birer kaydırıldığı için yazma sayısı n² kalır.
+function* binaryInsertion(a) {
+  for (let i = 1; i < a.length; i++) {
+    let lo = 0, hi = i;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      yield ["compare", mid, i, 3];
+      if (a[mid] <= a[i]) lo = mid + 1; // eşitlerin sağına girer, sıraları bozulmaz
+      else hi = mid;
+    }
+    for (let j = i; j > lo; j--) yield* swap(a, j - 1, j, 5);
+  }
+}
+
 function* merge(a, lo = 0, hi = a.length) {
   if (hi - lo < 2) return;
   const mid = (lo + hi) >> 1;
@@ -222,6 +237,17 @@ export const SORTS = {
       "i = 1'den n-1'e kadar:",
       "  j = i'den 1'e kadar geri:",
       "    a[j-1] ≤ a[j] ise dur",
+      "    a[j-1] ile a[j]'yi değiştir",
+    ],
+  },
+  binaryInsertion: {
+    name: "İkili eklemeli", run: binaryInsertion, average: "O(n²)", worst: "O(n²)", space: "O(1)",
+    code: [
+      "i = 1'den n-1'e kadar:",
+      "  sol = 0, sağ = i",
+      "  sol < sağ oldukça: orta = ⌊(sol + sağ) / 2⌋",
+      "    a[orta] ≤ a[i] ise sol = orta + 1, değilse sağ = orta",
+      "  j = i'den sol+1'e kadar geri:",
       "    a[j-1] ile a[j]'yi değiştir",
     ],
   },
