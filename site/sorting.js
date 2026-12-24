@@ -149,6 +149,30 @@ function* comb(a) {
   }
 }
 
+// Her elemanı, kendisinden küçükleri sayarak doğrudan son yerine yazar; oradan çıkanı
+// eline alıp aynı şeyi yapar, döngü başladığı yere dönünce kapanır. Hiçbir konuma bir
+// kereden çok yazmaz. Eldeki değer, ekranda döngünün başladığı konumla gösterilir.
+function* cycle(a) {
+  for (let start = 0; start < a.length - 1; start++) {
+    let held = a[start], position;
+    do {
+      position = start;
+      for (let i = start + 1; i < a.length; i++) {
+        yield ["compare", start, i, 3];
+        if (a[i] < held) position++;
+      }
+      if (position === start && held === a[start]) break; // zaten yerinde
+      while (position !== start) { // aynı değer oradaysa yanına yazılır
+        yield ["compare", start, position, 4];
+        if (a[position] < held || a[position] > held) break;
+        position++;
+      }
+      [a[position], held] = [held, a[position]];
+      yield ["set", position, a[position], 5];
+    } while (position !== start);
+  }
+}
+
 // Değerleri karşılaştırmadan sayar; değerler negatif olmayan tam sayı olmalı.
 function* counting(a) {
   const counts = [];
@@ -231,6 +255,17 @@ export const SORTS = {
       "  j = i+1'den n-1'e kadar:",
       "    a[j] < a[enKüçük] ise enKüçük = j",
       "  a[i] ile a[enKüçük]'ü değiştir",
+    ],
+  },
+  cycle: {
+    name: "Döngü", run: cycle, average: "O(n²)", worst: "O(n²)", space: "O(1)", stable: false,
+    code: [
+      "baş = 0'dan n-2'ye kadar:",
+      "  eldeki = a[baş]",
+      "  döngü başa dönene kadar:",
+      "    yer = baş + (baştan sonraki, eldekinden küçüklerin sayısı)",
+      "    a[yer] eldekine eşit oldukça yer++",
+      "    eldekini a[yer]'e yaz, oradakini ele al",
     ],
   },
   insertion: {

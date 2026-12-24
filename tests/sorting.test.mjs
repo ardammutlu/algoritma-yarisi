@@ -90,6 +90,26 @@ test("ikili eklemeli sıralama az karşılaştırır ama eklemeli kadar yazar", 
   assert.ok(run("insertion", sorted).comparisons < run("binaryInsertion", sorted).comparisons);
 });
 
+test("döngü sıralaması yalnızca yerinde olmayan elemanları, birer kez yazar", () => {
+  const run = (id, input) => {
+    const steps = [...SORTS[id].run([...input])];
+    return { steps, ...replaySort(input, steps, steps.length) };
+  };
+  for (let k = 0; k < 50; k++) {
+    for (const kind of Object.keys(INPUTS)) {
+      const input = makeArray(kind, 40, seededRandom(`dongu${k}`));
+      const { steps, writes, array } = run("cycle", input);
+      assert.deepEqual(array, ascending(input));
+      const written = steps.filter(([type]) => type === "set").map(([, i]) => i);
+      assert.equal(new Set(written).size, written.length, kind); // hiçbir konuma iki kez yazılmaz
+      assert.ok(writes <= run("selection", input).writes, kind);
+      if (kind === "random") assert.equal(writes, input.filter((v, i) => v !== i + 1).length);
+    }
+  }
+  const sorted = Array.from({ length: 20 }, (_, i) => i + 1);
+  assert.equal(run("cycle", sorted).writes, 0);
+});
+
 test("kararlılık bilgisi doğru: kararlılar eşitlerin sırasını korur, ötekiler bozabilir", () => {
   // Her elemana girdideki sırası eklenir; karşılaştırmalar yalnızca değere (valueOf) bakar.
   const keepsOrder = (sort, input) => {
