@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { INPUTS, SORTS, makeArray, replaySort } from "../site/sorting.js";
+import { INPUTS, SORTS, makeArray, replaySort, stabilityText } from "../site/sorting.js";
+import { seededRandom } from "../site/share.js";
 
 const ascending = (a) => [...a].sort((x, y) => x - y);
 
@@ -87,6 +88,22 @@ test("ikili eklemeli sıralama az karşılaştırır ama eklemeli kadar yazar", 
   assert.ok(run("binaryInsertion", reversed).comparisons * 6 < run("insertion", reversed).comparisons);
   const sorted = Array.from({ length: 80 }, (_, i) => i + 1); // sıralı dizide düz eklemeli kazanır
   assert.ok(run("insertion", sorted).comparisons < run("binaryInsertion", sorted).comparisons);
+});
+
+test("kararlılık bilgisi doğru: kararlılar eşitlerin sırasını korur, ötekiler bozabilir", () => {
+  // Her elemana girdideki sırası eklenir; karşılaştırmalar yalnızca değere (valueOf) bakar.
+  const keepsOrder = (sort, input) => {
+    const array = input.map((value, index) => ({ value, index, valueOf: () => value }));
+    for (const _ of sort.run(array));
+    return array.every((e, i) => !i || array[i - 1].value < e.value ||
+      (array[i - 1].value === e.value && array[i - 1].index < e.index));
+  };
+  const inputs = Array.from({ length: 50 }, (_, k) => makeArray("few", 30, seededRandom(`esit${k}`)));
+  for (const [id, sort] of Object.entries(SORTS)) {
+    assert.ok(stabilityText(sort));
+    if (sort.stable === null) continue;
+    assert.equal(inputs.every((input) => keepsOrder(sort, input)), sort.stable, id);
+  }
 });
 
 test("sayarak sıralama hiç karşılaştırma yapmaz", () => {

@@ -1,4 +1,4 @@
-import { INPUTS, SORTS, makeArray, replaySort } from "./sorting.js";
+import { INPUTS, SORTS, makeArray, replaySort, stabilityText } from "./sorting.js";
 import { MUD, PATHS, ROAD, WALL, emptyGrid, makeMaze, makeTerrain, replayPath } from "./pathfinding.js";
 import { shortcut } from "./keys.js";
 import { applyEdits, newSeed, readShare, seededRandom, writeEdits, writeShare } from "./share.js";
@@ -54,7 +54,7 @@ function setupLane(lane) {
   lane.steps = [...algorithm.run(mode === "sort" ? [...array] : grid)];
   lane.code.replaceChildren(...algorithm.code.map((text) => el("li", { textContent: text })));
   lane.facts.textContent = mode === "sort"
-    ? `Ortalama ${algorithm.average}, en kötü ${algorithm.worst}, ek bellek ${algorithm.space}`
+    ? `Ortalama ${algorithm.average}, en kötü ${algorithm.worst}, ek bellek ${algorithm.space}. ${stabilityText(algorithm)}`
     : `Bulduğu yol: ${algorithm.optimal.toLocaleLowerCase("tr")}. ` +
       (algorithm.weighted ? "Çamurun maliyetini hesaba katar." : "Çamurun maliyetini görmez.");
 }

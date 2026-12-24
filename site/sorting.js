@@ -188,9 +188,11 @@ function* heap(a) {
   }
 }
 
+// stable: eşit değerlerin girdideki sırası korunuyor mu. Sayarak sıralama elemanları
+// taşımayıp değerleri baştan yazdığı için bu soru onda anlamsızdır (null).
 export const SORTS = {
   bubble: {
-    name: "Kabarcık", run: bubble, average: "O(n²)", worst: "O(n²)", space: "O(1)",
+    name: "Kabarcık", run: bubble, average: "O(n²)", worst: "O(n²)", space: "O(1)", stable: true,
     code: [
       "son = n-1'den 1'e kadar:",
       "  i = 0'dan son-1'e kadar:",
@@ -200,7 +202,7 @@ export const SORTS = {
     ],
   },
   cocktail: {
-    name: "Kokteyl", run: cocktail, average: "O(n²)", worst: "O(n²)", space: "O(1)",
+    name: "Kokteyl", run: cocktail, average: "O(n²)", worst: "O(n²)", space: "O(1)", stable: true,
     code: [
       "sol = 0, sağ = n-1; sol < sağ oldukça:",
       "  i = sol'dan sağ-1'e kadar (ileri):",
@@ -212,7 +214,7 @@ export const SORTS = {
     ],
   },
   comb: {
-    name: "Taraklı", run: comb, average: "O(n log n) civarı", worst: "O(n²)", space: "O(1)",
+    name: "Taraklı", run: comb, average: "O(n log n) civarı", worst: "O(n²)", space: "O(1)", stable: false,
     code: [
       "aralık = n",
       "aralık > 1 ya da son turda değişim olduysa:",
@@ -222,7 +224,7 @@ export const SORTS = {
     ],
   },
   selection: {
-    name: "Seçmeli", run: selection, average: "O(n²)", worst: "O(n²)", space: "O(1)",
+    name: "Seçmeli", run: selection, average: "O(n²)", worst: "O(n²)", space: "O(1)", stable: false,
     code: [
       "i = 0'dan n-2'ye kadar:",
       "  enKüçük = i",
@@ -232,7 +234,7 @@ export const SORTS = {
     ],
   },
   insertion: {
-    name: "Eklemeli", run: insertion, average: "O(n²)", worst: "O(n²)", space: "O(1)",
+    name: "Eklemeli", run: insertion, average: "O(n²)", worst: "O(n²)", space: "O(1)", stable: true,
     code: [
       "i = 1'den n-1'e kadar:",
       "  j = i'den 1'e kadar geri:",
@@ -241,7 +243,7 @@ export const SORTS = {
     ],
   },
   binaryInsertion: {
-    name: "İkili eklemeli", run: binaryInsertion, average: "O(n²)", worst: "O(n²)", space: "O(1)",
+    name: "İkili eklemeli", run: binaryInsertion, average: "O(n²)", worst: "O(n²)", space: "O(1)", stable: true,
     code: [
       "i = 1'den n-1'e kadar:",
       "  sol = 0, sağ = i",
@@ -252,7 +254,7 @@ export const SORTS = {
     ],
   },
   merge: {
-    name: "Birleştirmeli", run: merge, average: "O(n log n)", worst: "O(n log n)", space: "O(n)",
+    name: "Birleştirmeli", run: merge, average: "O(n log n)", worst: "O(n log n)", space: "O(n)", stable: true,
     code: [
       "sırala(sol, sağ):",
       "  tek eleman kaldıysa dön",
@@ -263,7 +265,7 @@ export const SORTS = {
     ],
   },
   quick: {
-    name: "Hızlı", run: quick, average: "O(n log n)", worst: "O(n²)", space: "O(log n)",
+    name: "Hızlı", run: quick, average: "O(n log n)", worst: "O(n²)", space: "O(log n)", stable: false,
     code: [
       "sırala(sol, sağ):",
       "  pivot = a[sağ], sınır = sol",
@@ -275,7 +277,7 @@ export const SORTS = {
     ],
   },
   shell: {
-    name: "Shell", run: shell, average: "O(n^1,25) civarı", worst: "O(n^1,5)", space: "O(1)",
+    name: "Shell", run: shell, average: "O(n^1,25) civarı", worst: "O(n^1,5)", space: "O(1)", stable: false,
     code: [
       "aralık = 1; aralık < n/3 oldukça aralık = 3·aralık + 1",
       "aralık ≥ 1 oldukça, her turda aralığı küçült:",
@@ -285,7 +287,7 @@ export const SORTS = {
     ],
   },
   counting: {
-    name: "Sayarak", run: counting, average: "O(n + k)", worst: "O(n + k)", space: "O(k)",
+    name: "Sayarak", run: counting, average: "O(n + k)", worst: "O(n + k)", space: "O(k)", stable: null,
     code: [
       "her değer için sayaç = 0  (k: en büyük değer)",
       "her a[i] için sayaç[a[i]]++",
@@ -294,7 +296,7 @@ export const SORTS = {
     ],
   },
   heap: {
-    name: "Yığın", run: heap, average: "O(n log n)", worst: "O(n log n)", space: "O(1)",
+    name: "Yığın", run: heap, average: "O(n log n)", worst: "O(n log n)", space: "O(1)", stable: false,
     code: [
       "diziden en büyüğü tepede bir yığın kur",
       "son = n-1'den 1'e kadar:",
@@ -305,6 +307,11 @@ export const SORTS = {
     ],
   },
 };
+
+export function stabilityText({ stable }) {
+  if (stable === null) return "Elemanları taşımaz, değerleri yeniden yazar.";
+  return stable ? "Kararlı: eşit değerlerin sırası korunur." : "Kararlı değil: eşit değerlerin sırası değişebilir.";
+}
 
 export const INPUTS = {
   random: "Rastgele",

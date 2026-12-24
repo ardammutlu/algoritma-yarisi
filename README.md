@@ -13,6 +13,7 @@
 
 - Her adımda sözde kodun çalışan satırı vurgulanır.
 - Karşılaştırma, yazma, incelenen hücre ve yol maliyeti sayılır.
+- Her sıralamanın kararlı olup olmadığı, yani eşit değerlerin sırasını koruyup korumadığı yazar.
 - Haritaya duvar ve çamur çizilebilir; başlangıç ve hedef sürüklenebilir.
 - Boşluk tuşu oynatır, ok tuşları (düğmelere tıkladıktan sonra da) bir adım ilerletir ya da geri alır.
 
