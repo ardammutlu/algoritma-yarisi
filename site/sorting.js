@@ -80,19 +80,42 @@ function* merge(a, lo = 0, hi = a.length) {
   }
 }
 
-function* quick(a, lo = 0, hi = a.length - 1) {
-  if (lo >= hi) return;
+// a[hi]'yi pivot alıp küçükleri sola toplar, pivotun son yerini döndürür.
+// `line`, sözde koddaki "karşılaştır" satırıdır; ardından gelenler ona göre sayılır.
+function* partition(a, lo, hi, line) {
   let border = lo;
   for (let i = lo; i < hi; i++) {
-    yield ["compare", i, hi, 3];
+    yield ["compare", i, hi, line];
     if (a[i] < a[hi]) {
-      if (i !== border) yield* swap(a, i, border, 4);
+      if (i !== border) yield* swap(a, i, border, line + 1);
       border++;
     }
   }
-  if (border !== hi) yield* swap(a, border, hi, 5);
+  if (border !== hi) yield* swap(a, border, hi, line + 2);
+  return border;
+}
+
+function* quick(a, lo = 0, hi = a.length - 1) {
+  if (lo >= hi) return;
+  const border = yield* partition(a, lo, hi, 3);
   yield* quick(a, lo, border - 1);
   yield* quick(a, border + 1, hi);
+}
+
+// Pivotu uçtan değil, baştaki, ortadaki ve sondaki elemanın ortancasından seçer.
+// Sıralı ve ters sıralı dizide pivot tam ortaya düşer; hızlı sıralamanın en kötü hali kaybolur.
+function* quickMedian(a, lo = 0, hi = a.length - 1) {
+  if (lo >= hi) return;
+  if (hi - lo > 1) { // iki elemanda ortanca aranmaz
+    const mid = (lo + hi) >> 1;
+    for (const [i, j] of [[lo, mid], [lo, hi], [hi, mid]]) { // sonunda a[lo] ≤ a[hi] ≤ a[mid]
+      yield ["compare", i, j, 1];
+      if (a[i] > a[j]) yield* swap(a, i, j, 2);
+    }
+  }
+  const border = yield* partition(a, lo, hi, 4);
+  yield* quickMedian(a, lo, border - 1);
+  yield* quickMedian(a, border + 1, hi);
 }
 
 // Aralıklı eklemeli sıralama; aralıklar Knuth dizisi: ... 40, 13, 4, 1
@@ -324,6 +347,19 @@ export const SORTS = {
       "sırala(sol, sağ):",
       "  pivot = a[sağ], sınır = sol",
       "  i = sol'dan sağ-1'e kadar:",
+      "    a[i] < pivot ise",
+      "      a[i] ile a[sınır]'ı değiştir, sınır++",
+      "  pivotu sınıra koy",
+      "  sınırın iki yanını ayrı ayrı sırala",
+    ],
+  },
+  quickMedian: {
+    name: "Hızlı (ortanca pivot)", run: quickMedian, average: "O(n log n)", worst: "O(n²)", space: "O(log n)", stable: false,
+    code: [
+      "sırala(sol, sağ):",
+      "  a[sol], a[orta], a[sağ]'ı kendi aralarında karşılaştır",
+      "  ortancaları a[sağ]'a gelecek şekilde değiştir",
+      "  pivot = a[sağ], sınır = sol; i = sol'dan sağ-1'e kadar:",
       "    a[i] < pivot ise",
       "      a[i] ile a[sınır]'ı değiştir, sınır++",
       "  pivotu sınıra koy",

@@ -60,6 +60,20 @@ test("taraklı sıralama ters dizide kabarcıktan çok daha az karşılaştırı
   assert.equal(steps.filter(([type]) => type === "swap").length, 0); // sıralı dizide değişim yok
 });
 
+test("ortanca pivot hızlı sıralamayı sıralı ve ters dizide O(n²)'den kurtarır", () => {
+  const count = (id, input) => {
+    const steps = [...SORTS[id].run([...input])];
+    return replaySort(input, steps, steps.length).comparisons;
+  };
+  const reversed = makeArray("reversed", 80), sorted = [...reversed].reverse();
+  for (const input of [sorted, reversed]) {
+    assert.equal(count("quick", input), 80 * 79 / 2);
+    assert.ok(count("quickMedian", input) < 80 * 10, String(count("quickMedian", input)));
+  }
+  const few = Array(80).fill(3); // eşit değerlerde pivot seçimi fark ettirmez
+  assert.ok(count("quickMedian", few) > 80 * 20);
+});
+
 test("kokteyl sıralama sona düşmüş küçük değeri tek turda başa getirir", () => {
   const input = [...Array.from({ length: 30 }, (_, i) => i + 2), 1]; // 2, 3, ... 31, 1
   const count = (id) => {
