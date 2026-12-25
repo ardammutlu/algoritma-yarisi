@@ -15,6 +15,7 @@
 - Karşılaştırma, yazma, incelenen hücre ve yol maliyeti sayılır.
 - Her sıralamanın kararlı olup olmadığı, yani eşit değerlerin sırasını koruyup korumadığı yazar.
 - Haritaya duvar ve çamur çizilebilir; başlangıç ve hedef sürüklenebilir.
+- Harita klavyeyle de çizilir: Tab ile haritaya geçince oklar imleci gezdirir, boşluk seçili zemini çizer, Shift ile oklar çizerek ilerler. Başlangıcın ya da hedefin üstünde boşluk onu eline alır, ikinci basış bırakır.
 - Boşluk tuşu oynatır, ok tuşları (düğmelere tıkladıktan sonra da) bir adım ilerletir ya da geri alır.
 
 ## Denenecek karşılaştırmalar

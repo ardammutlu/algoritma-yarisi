@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  MUD, PATHS, PriorityQueue, ROAD, WALL, WEIGHT, emptyGrid, makeMaze, makeTerrain, neighbors, replayPath,
+  MUD, PATHS, PriorityQueue, ROAD, WALL, WEIGHT, cellText, emptyGrid, makeMaze, makeTerrain, neighbors, replayPath,
 } from "../site/pathfinding.js";
 import { seededRandom } from "../site/share.js";
 
@@ -120,4 +120,11 @@ test("öncelik kuyruğu sıralı verir", () => {
   const queue = new PriorityQueue(), values = [5, 3, 9, 1, 3, 7];
   for (const v of values) queue.push(v, [v]);
   assert.deepEqual(values.map(() => queue.pop()), [1, 3, 3, 5, 7, 9]);
+});
+
+test("hücre ekran okuyucuya yeri ve türüyle söylenir", () => {
+  const grid = { rows: 2, cols: 3, cells: [1, 0, 5, 1, 1, 1], start: 0, goal: 5 };
+  assert.deepEqual([0, 1, 2, 3, 5].map((cell) => cellText(grid, cell)), [
+    "1. satır, 1. sütun: başlangıç", "1. satır, 2. sütun: duvar", "1. satır, 3. sütun: çamur",
+    "2. satır, 1. sütun: yol", "2. satır, 3. sütun: hedef"]);
 });

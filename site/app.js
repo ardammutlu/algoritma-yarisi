@@ -1,6 +1,6 @@
 import { INPUTS, SORTS, makeArray, replaySort, stabilityText } from "./sorting.js";
-import { MUD, PATHS, ROAD, WALL, emptyGrid, makeMaze, makeTerrain, replayPath } from "./pathfinding.js";
-import { shortcut } from "./keys.js";
+import { MUD, PATHS, ROAD, WALL, cellText, emptyGrid, makeMaze, makeTerrain, replayPath } from "./pathfinding.js";
+import { moveCursor, shortcut } from "./keys.js";
 import { applyEdits, newSeed, readShare, seededRandom, writeEdits, writeShare } from "./share.js";
 
 const ROWS = 17, COLS = 31;
@@ -69,6 +69,8 @@ function setupMode() {
   for (const lane of lanes) {
     lane.select.replaceChildren(...Object.entries(catalog()).map(([id, a]) => new Option(a.name, id)));
     lane.select.value = chosen[mode][lane.index];
+    if (mode === "path") lane.canvas.tabIndex = 0; // harita klavyeyle de çizilir
+    else lane.canvas.removeAttribute("tabindex");
   }
   const items = mode === "sort"
     ? [["blue", "Eleman"], ["orange", "Karşılaştırılan ya da okunan"], ["aqua", "Yazılan"]]
@@ -78,7 +80,8 @@ function setupMode() {
     swatch.style.background = `var(--${color})`;
     return el("span", {}, swatch, text);
   }));
-  if (mode === "path") $("legend").append("B başlangıç, H hedef; ikisini de sürükleyebilirsiniz.");
+  if (mode === "path") $("legend").append("B başlangıç, H hedef; ikisini de sürükleyebilirsiniz. " +
+    "Klavyeyle çizmek için Tab ile haritaya geçin: oklar gezdirir, boşluk çizer, Shift ile oklar çizerek ilerler.");
   reload();
 }
 
@@ -175,9 +178,19 @@ function drawPath(lane, count) {
     ctx.fillStyle = colors.surface;
     ctx.fillText(letter, x, y + size * 0.04);
   }
+  if (document.activeElement === lane.canvas) { // klavye imleci
+    const x = (cursor % COLS) * size, y = Math.floor(cursor / COLS) * size;
+    for (const [color, width] of [[colors.surface, 5], [colors.ink, 2.5]]) { // her zeminde görünsün
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.lineJoin = "miter";
+      ctx.strokeRect(x, y, size, size);
+    }
+  }
   const done = count === lane.steps.length, found = state.path.length > 0;
-  lane.canvas.setAttribute("role", "img");
-  lane.canvas.setAttribute("aria-label", `${lane.algorithm.name}, ${ROWS} satır ${COLS} sütun harita`);
+  lane.canvas.setAttribute("role", "application"); // ok tuşları ekran okuyucuya değil haritaya gitsin
+  lane.canvas.setAttribute("aria-label", `${lane.algorithm.name}, ${ROWS} satır ${COLS} sütun harita. ` +
+    "Oklarla gezin, boşlukla çizin.");
   return [
     ["İncelenen hücre", state.visited.size],
     ["Yol uzunluğu", done && found ? state.path.length - 1 : "–"],
@@ -251,7 +264,66 @@ function editGrid(change) {
   seek(finished ? length() : 0); // bitmişse yeni sonucu hemen göster
 }
 
+const brush = () => +document.querySelector("[name=brush]:checked").value;
+const paint = (cells, kind) => {
+  for (const c of cells) if (c !== grid.start && c !== grid.goal) grid.cells[c] = kind;
+};
+// Başlangıcı ("start") ya da hedefi ("goal") hücreye taşır; ikisi üst üste gelemez.
+const moveEnd = (end, cell) => {
+  if (cell === grid.start || cell === grid.goal) return;
+  grid[end] = cell;
+  grid.cells[cell] = ROAD;
+};
+
+// Klavye: imleç oklarla gezer. Boşluk ya da Enter hücreyi boyar; başlangıcın ya da
+// hedefin üstündeyse onu eline alır, ikinci basışta imlecin olduğu yere bırakır.
+let cursor = 0, held = null, unsaved = false;
+const cellStatus = el("p", { className: "sr" });
+cellStatus.setAttribute("role", "status");
+document.body.append(cellStatus);
+
+function mapKeydown(event) {
+  if (mode !== "path" || event.ctrlKey || event.metaKey || event.altKey) return;
+  const next = moveCursor(event.key, cursor, grid);
+  let note = "";
+  if (next !== null) {
+    const trail = [cursor, next];
+    cursor = next;
+    if (event.shiftKey && !held) { editGrid(() => paint(trail, brush())); unsaved = true; }
+    else draw();
+  } else if (event.key === " " || event.key === "Enter") {
+    event.preventDefault();
+    if (event.repeat) return;
+    if (held) {
+      const end = held;
+      held = null;
+      editGrid(() => moveEnd(end, cursor));
+      unsaved = true;
+    } else if (cursor === grid.start || cursor === grid.goal) {
+      held = cursor === grid.start ? "start" : "goal";
+      note = ", taşınıyor; bırakmak için boşluğa, vazgeçmek için Esc'e basın";
+    } else { editGrid(() => paint([cursor], brush())); unsaved = true; }
+  } else if (event.key === "Escape" && held) {
+    held = null;
+    note = ", taşımadan vazgeçildi";
+  } else return;
+  event.preventDefault();
+  cellStatus.textContent = cellText(grid, cursor) + note;
+}
+
 for (const { canvas } of lanes) {
+  canvas.addEventListener("keydown", mapKeydown);
+  // Tuş basılı tutulurken değil bırakılınca: tarayıcılar sık adres değişimini engeller.
+  const save = () => { if (unsaved) { unsaved = false; saveShare(); } };
+  canvas.addEventListener("keyup", save);
+  canvas.addEventListener("focus", () => { cursor = grid.start; cellStatus.textContent = cellText(grid, cursor); draw(); });
+  canvas.addEventListener("blur", () => { held = null; save(); draw(); });
+  // Fareyle çizerken odak haritaya geçmesin; oklar yine yarışı ilerletsin.
+  canvas.addEventListener("mousedown", (event) => {
+    if (mode !== "path") return;
+    event.preventDefault();
+    document.activeElement?.blur();
+  });
   let drag = null, previous = null;
   const cellAt = (event) => {
     const box = canvas.getBoundingClientRect();
@@ -271,14 +343,8 @@ for (const { canvas } of lanes) {
     const trail = between(previous ?? cell, cell);
     previous = cell;
     editGrid(() => {
-      if (drag === "start" || drag === "goal") {
-        if (cell !== grid.start && cell !== grid.goal) {
-          grid[drag] = cell;
-          grid.cells[cell] = ROAD;
-        }
-        return;
-      }
-      for (const c of trail) if (c !== grid.start && c !== grid.goal) grid.cells[c] = drag;
+      if (drag === "start" || drag === "goal") moveEnd(drag, cell);
+      else paint(trail, drag);
     });
   };
   canvas.addEventListener("pointerdown", (event) => {
@@ -288,7 +354,7 @@ for (const { canvas } of lanes) {
     canvas.setPointerCapture(event.pointerId);
     previous = null;
     drag = cell === grid.start ? "start" : cell === grid.goal ? "goal"
-      : +document.querySelector("[name=brush]:checked").value;
+      : brush();
     if (typeof drag === "number") apply(cell);
     else previous = cell;
   });

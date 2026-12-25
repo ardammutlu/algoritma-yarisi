@@ -16,6 +16,13 @@ export function neighbors({ rows, cols, cells }, cell) {
   return out.filter((n) => cells[n] !== WALL);
 }
 
+// Hücrenin ekran okuyucuya söylenen hali: "5. satır, 3. sütun: duvar".
+export function cellText({ cols, cells, start, goal }, cell) {
+  const kind = cell === start ? "başlangıç" : cell === goal ? "hedef"
+    : { [WALL]: "duvar", [MUD]: "çamur" }[cells[cell]] ?? "yol";
+  return `${Math.floor(cell / cols) + 1}. satır, ${cell % cols + 1}. sütun: ${kind}`;
+}
+
 export function manhattan({ cols }, a, b) {
   return Math.abs(Math.floor(a / cols) - Math.floor(b / cols)) + Math.abs(a % cols - b % cols);
 }

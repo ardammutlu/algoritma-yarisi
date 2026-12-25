@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { shortcut } from "../site/keys.js";
+import { moveCursor, shortcut } from "../site/keys.js";
 
 // `tag` öğesindeyken basılan tuş; closest yalnızca öğenin kendisine bakar.
 const press = (key, tag = "body", extra = {}) =>
@@ -19,8 +19,8 @@ test("bir düğmeye tıkladıktan sonra oklar çalışmaya devam eder", () => {
   assert.equal(press(" ", "button"), null); // boşluk odaktaki düğmenin kendisine basar
 });
 
-test("seçim kutusu ve kaydırıcının tuşlarına karışılmaz", () => {
-  for (const tag of ["input", "select"]) {
+test("seçim kutusu, kaydırıcı ve haritanın tuşlarına karışılmaz", () => {
+  for (const tag of ["input", "select", "canvas"]) {
     for (const key of [" ", "ArrowRight", "ArrowLeft"]) assert.equal(press(key, tag), null);
   }
 });
@@ -29,4 +29,15 @@ test("tarayıcı kısayollarına karışılmaz", () => {
   for (const modifier of ["ctrlKey", "metaKey", "altKey"]) {
     assert.equal(press("ArrowLeft", "body", { [modifier]: true }), null);
   }
+});
+
+test("harita imleci oklarla gezer, kenardan taşmaz ve satır atlamaz", () => {
+  const grid = { rows: 3, cols: 4 }; // 0-3, 4-7, 8-11
+  const go = (cell) => ["ArrowUp", "ArrowRight", "ArrowDown", "ArrowLeft"].map((key) => moveCursor(key, cell, grid));
+  assert.deepEqual(go(5), [1, 6, 9, 4]);
+  assert.deepEqual(go(0), [0, 1, 4, 0]);
+  assert.deepEqual(go(3), [3, 3, 7, 2]); // sağ kenardan alt satırın başına geçmez
+  assert.deepEqual(go(8), [4, 9, 8, 8]);
+  assert.deepEqual(go(11), [7, 11, 11, 10]);
+  for (const key of [" ", "Enter", "a", "constructor"]) assert.equal(moveCursor(key, 5, grid), null);
 });
