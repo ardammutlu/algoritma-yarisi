@@ -8,7 +8,7 @@
 
 | Konu | Algoritmalar |
 |---|---|
-| Sıralama | Kabarcık, kokteyl, taraklı, seçmeli, döngü, eklemeli, ikili eklemeli, Shell, birleştirmeli, hızlı, yığın, sayarak |
+| Sıralama | Kabarcık, kokteyl, taraklı, seçmeli, döngü, eklemeli, ikili eklemeli, Shell, birleştirmeli, hızlı, yığın, sayarak, basamak |
 | Yol bulma | BFS, iki yönlü BFS, DFS, açgözlü (en iyi önce), Dijkstra, A*, ağırlıklı A* |
 
 - Her adımda sözde kodun çalışan satırı vurgulanır.
@@ -25,6 +25,7 @@
 - **Ters sıralı dizide kabarcık ve taraklı sıralama.** Taraklı sıralama kabarcığın aynısıdır, yalnızca önce uzaktaki elemanları karşılaştırır; sondaki küçük değerler tek adımda öne atlar.
 - **Rastgele dizide seçmeli ve döngü sıralaması.** Döngü sıralaması her elemanı doğrudan son yerine yazar; daha çok karşılaştırır ama en az yazan karşılaştırmalı sıralamadır.
 - **Sayarak sıralama ile herhangi biri.** Sayarak sıralama hiç karşılaştırma yapmaz; her elemanı bir kez okur, bir kez yazar.
+- **Sayarak ve basamak sıralaması.** İkisi de karşılaştırma yapmaz. Basamak sıralaması diziyi her basamak için bir kez dolaştığından burada iki kat çok okur ve yazar, ama değer başına bir sayaç yerine yalnızca on kova kullanır.
 - **Ters sıralı dizide hızlı ve birleştirmeli sıralama.** Pivot hep uçtan seçildiği için hızlı sıralama O(n²)'ye düşer.
 - **Çamurlu arazide BFS ve Dijkstra.** BFS daha kısa, Dijkstra daha ucuz yolu bulabilir.
 - **Boş haritada BFS ve iki yönlü BFS.** İkisi de en az adımlı yolu bulur; iki yönlü arama başlangıçtan ve hedeften yayılıp ortada buluştuğu için daha az hücre inceler.

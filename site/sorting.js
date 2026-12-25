@@ -189,6 +189,25 @@ function* counting(a) {
   }
 }
 
+// Karşılaştırmak yerine rakamlara bakar: önce birler, sonra onlar basamağına göre 0-9
+// kovalarına dağıtıp sırayla geri yazar. Değerler negatif olmayan tam sayı olmalı.
+function* radix(a) {
+  for (let place = 1, more = true; more; place *= 10) {
+    const buckets = Array.from({ length: 10 }, () => []);
+    more = false;
+    for (let i = 0; i < a.length; i++) {
+      yield ["read", i, i, 2];
+      buckets[Math.floor(a[i] / place) % 10].push(a[i]);
+      if (a[i] >= place * 10) more = true;
+    }
+    let k = 0;
+    for (const value of buckets.flat()) {
+      a[k] = value;
+      yield ["set", k++, value, 3];
+    }
+  }
+}
+
 function* siftDown(a, root, size) {
   for (;;) {
     let child = 2 * root + 1;
@@ -328,6 +347,15 @@ export const SORTS = {
       "her a[i] için sayaç[a[i]]++",
       "k = 0; değer = 0'dan en büyüğe kadar:",
       "  sayaç[değer] kez: a[k++] = değer",
+    ],
+  },
+  radix: {
+    name: "Basamak", run: radix, average: "O(d·n)", worst: "O(d·n)", space: "O(n)", stable: true,
+    code: [
+      "basamak = birler, onlar, ...  (d: en uzun sayının basamak sayısı)",
+      "  0'dan 9'a kadar on boş kova aç",
+      "  her a[i]'yi bu basamaktaki rakamının kovasına koy",
+      "  kovaları sırayla diziye geri yaz",
     ],
   },
   heap: {

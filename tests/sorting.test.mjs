@@ -135,6 +135,19 @@ test("sayarak sıralama hiç karşılaştırma yapmaz", () => {
   assert.deepEqual(replaySort(input, steps, 40).array, input); // okuma diziyi değiştirmez
 });
 
+test("basamak sıralaması karşılaştırmaz, diziyi basamak sayısı kadar dolaşır", () => {
+  const run = (input) => {
+    const array = [...input], steps = [...SORTS.radix.run(array)];
+    const { comparisons, writes } = replaySort(input, steps, steps.length);
+    return { array, comparisons, writes, reads: steps.filter(([type]) => type === "read").length };
+  };
+  for (const [largest, passes] of [[9, 1], [10, 2], [99, 2], [100, 3], [1000, 4]]) {
+    const input = [largest, 0, 7, 3, 7];
+    assert.deepEqual(run(input),
+      { array: ascending(input), comparisons: 0, writes: 5 * passes, reads: 5 * passes }, String(largest));
+  }
+});
+
 test("geri sarma önceki ana döner", () => {
   const input = [3, 1, 2], steps = [...SORTS.bubble.run([...input])];
   assert.deepEqual(replaySort(input, steps, 0).array, input);
