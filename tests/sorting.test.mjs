@@ -89,6 +89,21 @@ test("ortanca pivot hızlı sıralamayı sıralı ve ters dizide O(n²)'den kurt
   assert.ok(count("quickMedian", few) > 80 * 20);
 });
 
+test("üç yollu hızlı sıralama tekrarlı dizide ötekilerden çok daha az karşılaştırır", () => {
+  const count = (id, input) => {
+    const steps = [...SORTS[id].run([...input])];
+    return replaySort(input, steps, steps.length).comparisons;
+  };
+  assert.equal(count("quickThreeWay", Array(80).fill(3)), 79); // hepsi eşitse tek tur yeter
+  for (let k = 0; k < 20; k++) {
+    const input = makeArray("few", 80, seededRandom(`tekrar${k}`)), distinct = new Set(input).size;
+    const threeWay = count("quickThreeWay", input);
+    assert.ok(threeWay <= 79 * distinct, String(threeWay)); // her tur bir değeri bitirir
+    assert.ok(threeWay * 2 < count("quick", input));
+    assert.ok(threeWay * 2 < count("quickMedian", input));
+  }
+});
+
 test("kokteyl sıralama sona düşmüş küçük değeri tek turda başa getirir", () => {
   const input = [...Array.from({ length: 30 }, (_, i) => i + 2), 1]; // 2, 3, ... 31, 1
   const count = (id) => {

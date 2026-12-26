@@ -118,6 +118,24 @@ function* quickMedian(a, lo = 0, hi = a.length - 1) {
   yield* quickMedian(a, border + 1, hi);
 }
 
+// Diziyi ikiye değil üçe böler: pivottan küçükler, pivota eşitler, büyükler. Eşitler tek
+// turda yerine oturur ve bir daha ele alınmaz. a[lt] tur boyunca hep pivottur; her eleman
+// pivotla bir kez karşılaştırılır, sonuç küçük, eşit ya da büyük olabilir.
+function* quickThreeWay(a, lo = 0, hi = a.length - 1) {
+  if (lo >= hi) return;
+  let lt = lo, gt = hi, i = lo + 1;
+  while (i <= gt) {
+    yield ["compare", i, lt, 3];
+    if (a[i] < a[lt]) yield* swap(a, i++, lt++, 4);
+    else if (a[i] > a[lt]) {
+      if (i !== gt) yield* swap(a, i, gt, 5);
+      gt--;
+    } else i++;
+  }
+  yield* quickThreeWay(a, lo, lt - 1);
+  yield* quickThreeWay(a, gt + 1, hi);
+}
+
 // Aralıklı eklemeli sıralama; aralıklar Knuth dizisi: ... 40, 13, 4, 1
 function* shell(a) {
   let gap = 1;
@@ -364,6 +382,18 @@ export const SORTS = {
       "      a[i] ile a[sınır]'ı değiştir, sınır++",
       "  pivotu sınıra koy",
       "  sınırın iki yanını ayrı ayrı sırala",
+    ],
+  },
+  quickThreeWay: {
+    name: "Hızlı (üç yollu)", run: quickThreeWay, average: "O(n log n)", worst: "O(n²)", space: "O(log n)", stable: false,
+    code: [
+      "sırala(sol, sağ):",
+      "  pivot = a[sol], k = sol, b = sağ",
+      "  i = sol+1; i ≤ b oldukça:",
+      "    a[i]'yi pivotla karşılaştır; eşitse i++",
+      "    küçükse a[i] ile a[k]'yı değiştir, i++, k++",
+      "    büyükse a[i] ile a[b]'yi değiştir, b--",
+      "  pivota eşitler yerinde; soldakileri ve sağdakileri ayrı ayrı sırala",
     ],
   },
   shell: {

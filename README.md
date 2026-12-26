@@ -8,7 +8,7 @@
 
 | Konu | Algoritmalar |
 |---|---|
-| Sıralama | Kabarcık, kokteyl, taraklı, seçmeli, döngü, eklemeli, ikili eklemeli, Shell, birleştirmeli, hızlı, hızlı (ortanca pivot), yığın, sayarak, basamak |
+| Sıralama | Kabarcık, kokteyl, taraklı, seçmeli, döngü, eklemeli, ikili eklemeli, Shell, birleştirmeli, hızlı, hızlı (ortanca pivot), hızlı (üç yollu), yığın, sayarak, basamak |
 | Yol bulma | BFS, iki yönlü BFS, DFS, açgözlü (en iyi önce), Dijkstra, A*, ağırlıklı A* |
 
 - Her adımda sözde kodun çalışan satırı vurgulanır.
@@ -30,6 +30,7 @@
 - **Sayarak ve basamak sıralaması.** İkisi de karşılaştırma yapmaz. Basamak sıralaması diziyi her basamak için bir kez dolaştığından burada iki kat çok okur ve yazar, ama değer başına bir sayaç yerine yalnızca on kova kullanır.
 - **Ters sıralı dizide hızlı ve birleştirmeli sıralama.** Pivot hep uçtan seçildiği için hızlı sıralama O(n²)'ye düşer.
 - **Ters sıralı dizide hızlı ve ortanca pivotlu hızlı sıralama.** Pivotu baştaki, ortadaki ve sondaki elemanın ortancasından seçmek bu en kötü durumu ortadan kaldırır. Çok tekrarlı dizide ise ikisi de yavaşlar, çünkü eşit değerler pivotun hep aynı yanına düşer.
+- **Çok tekrarlı dizide hızlı ve üç yollu hızlı sıralama.** Üç yollu bölme pivota eşit değerleri bir kerede yerine koyar; yalnızca birkaç farklı değer varken birkaç turda biter.
 - **Çamurlu arazide BFS ve Dijkstra.** BFS daha kısa, Dijkstra daha ucuz yolu bulabilir.
 - **Boş haritada BFS ve iki yönlü BFS.** İkisi de en az adımlı yolu bulur; iki yönlü arama başlangıçtan ve hedeften yayılıp ortada buluştuğu için daha az hücre inceler.
 - **Boş haritada Dijkstra ve A\*.** İkisi de en ucuz yolu bulur, A* çok daha az hücre inceler.
