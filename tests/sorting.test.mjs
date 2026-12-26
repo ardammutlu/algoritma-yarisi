@@ -75,6 +75,23 @@ test("taraklı sıralama ters dizide kabarcıktan çok daha az karşılaştırı
   assert.equal(steps.filter(([type]) => type === "swap").length, 0); // sıralı dizide değişim yok
 });
 
+test("doğal birleştirmeli hazır sıralı parçalardan yararlanır", () => {
+  const run = (id, input) => {
+    const steps = [...SORTS[id].run([...input])];
+    return replaySort(input, steps, steps.length);
+  };
+  const sorted = run("naturalMerge", makeArray("sorted", 80));
+  assert.deepEqual([sorted.comparisons, sorted.writes], [79, 0]); // tek tarama, hiç yazma yok
+  const reversed = run("naturalMerge", makeArray("reversed", 80));
+  assert.deepEqual([reversed.comparisons, reversed.writes], [79, 80]); // tek azalan parça ters çevrilir
+  const halves = [...Array.from({ length: 40 }, (_, i) => 2 * i + 1), ...Array.from({ length: 40 }, (_, i) => 2 * i + 2)];
+  assert.equal(run("naturalMerge", halves).writes, 80); // iki parça tek birleştirme ister
+  for (let k = 0; k < 20; k++) {
+    const input = makeArray("nearly", 80, seededRandom(`dogal${k}`));
+    assert.ok(run("naturalMerge", input).writes < run("merge", input).writes);
+  }
+});
+
 test("ortanca pivot hızlı sıralamayı sıralı ve ters dizide O(n²)'den kurtarır", () => {
   const count = (id, input) => {
     const steps = [...SORTS[id].run([...input])];

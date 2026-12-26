@@ -8,7 +8,7 @@
 
 | Konu | Algoritmalar |
 |---|---|
-| Sıralama | Kabarcık, kokteyl, taraklı, seçmeli, döngü, eklemeli, ikili eklemeli, Shell, birleştirmeli, hızlı, hızlı (ortanca pivot), hızlı (üç yollu), yığın, sayarak, basamak |
+| Sıralama | Kabarcık, kokteyl, taraklı, seçmeli, döngü, eklemeli, ikili eklemeli, Shell, birleştirmeli, doğal birleştirmeli, hızlı, hızlı (ortanca pivot), hızlı (üç yollu), yığın, sayarak, basamak |
 | Yol bulma | BFS, iki yönlü BFS, DFS, açgözlü (en iyi önce), Dijkstra, A*, ağırlıklı A* |
 
 - Her adımda sözde kodun çalışan satırı vurgulanır.
@@ -23,6 +23,7 @@
 - **Sıralı dizide eklemeli ve hızlı sıralama.** Eklemeli sıralama diziyi bir kez gezip hiçbir şey yazmadan biter; pivotu uçtan seçen hızlı sıralama ise en kötü haline, O(n²)'ye düşer.
 - **Neredeyse sıralı dizide eklemeli ve hızlı sıralama.** Genelde yavaş bilinen eklemeli sıralama burada öne geçer.
 - **Ters sıralı dizide eklemeli ve ikili eklemeli sıralama.** İkili arama karşılaştırmaları çok azaltır, yazma sayısı ise aynı kalır. Neredeyse sıralı dizide tersine, düz eklemeli daha az karşılaştırır.
+- **Neredeyse sıralı dizide birleştirmeli ve doğal birleştirmeli sıralama.** Doğal birleştirmeli, dizideki hazır sıralı parçaları bulup onlardan başlar; sıralı ya da ters sıralı dizide tek tarama yeter. Python'un kullandığı Timsort bu fikre dayanır.
 - **Neredeyse sıralı dizide kabarcık ve kokteyl sıralama.** Kokteyl sıralama sola doğru da tur attığı için yerinden kaymış küçük değerleri bir turda geri getirir.
 - **Ters sıralı dizide kabarcık ve taraklı sıralama.** Taraklı sıralama kabarcığın aynısıdır, yalnızca önce uzaktaki elemanları karşılaştırır; sondaki küçük değerler tek adımda öne atlar.
 - **Rastgele dizide seçmeli ve döngü sıralaması.** Döngü sıralaması her elemanı doğrudan son yerine yazar; daha çok karşılaştırır ama en az yazan karşılaştırmalı sıralamadır.

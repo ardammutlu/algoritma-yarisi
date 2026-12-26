@@ -66,6 +66,11 @@ function* merge(a, lo = 0, hi = a.length) {
   const mid = (lo + hi) >> 1;
   yield* merge(a, lo, mid);
   yield* merge(a, mid, hi);
+  yield* mergeHalves(a, lo, mid, hi);
+}
+
+// Her biri sıralı [lo, mid) ve [mid, hi) parçalarını birleştirir (sözde kodun 4. ve 5. satırı).
+function* mergeHalves(a, lo, mid, hi) {
   const merged = [];
   let i = lo, j = mid;
   while (i < mid && j < hi) {
@@ -77,6 +82,31 @@ function* merge(a, lo = 0, hi = a.length) {
   for (let k = 0; k < merged.length; k++) {
     a[lo + k] = merged[k];
     yield ["set", lo + k, merged[k], 5];
+  }
+}
+
+// Birleştirmelinin, dizide zaten var olan sıralı parçalardan başlayan hali (Timsort'un temel
+// fikri). Kesin azalan parçalar ters çevrilir; eşit değer içermedikleri için kararlılık bozulmaz.
+function* naturalMerge(a) {
+  const starts = [];
+  for (let lo = 0, hi; lo < a.length; lo = hi) {
+    starts.push(lo);
+    hi = lo + 1;
+    if (hi === a.length) break;
+    yield ["compare", lo, hi, 1];
+    const falling = a[lo] > a[hi++];
+    while (hi < a.length) {
+      yield ["compare", hi - 1, hi, 1];
+      if (a[hi - 1] > a[hi] !== falling) break;
+      hi++;
+    }
+    if (falling) for (let i = lo, j = hi - 1; i < j; i++, j--) yield* swap(a, i, j, 2);
+  }
+  while (starts.length > 1) {
+    for (let k = 0; k + 1 < starts.length; k++) { // her turda ikişer ikişer; birleşenin sınırı silinir
+      yield* mergeHalves(a, starts[k], starts[k + 1], starts[k + 2] ?? a.length);
+      starts.splice(k + 1, 1);
+    }
   }
 }
 
@@ -356,6 +386,17 @@ export const SORTS = {
       "  sol yarıyı sırala",
       "  sağ yarıyı sırala",
       "  iki yarının başlarını karşılaştır, küçüğü al",
+      "  birleşen sonucu diziye yaz",
+    ],
+  },
+  naturalMerge: {
+    name: "Doğal birleştirmeli", run: naturalMerge, average: "O(n log n)", worst: "O(n log n)", space: "O(n)", stable: true,
+    code: [
+      "diziyi baştan tara, artan ya da azalan parçalara böl:",
+      "  komşuları karşılaştır; yön bozulunca yeni parça başlat",
+      "  azalan parçayı ters çevir",
+      "tek parça kalana kadar yan yana parçaları ikişer ikişer:",
+      "  iki parçanın başlarını karşılaştır, küçüğü al",
       "  birleşen sonucu diziye yaz",
     ],
   },
