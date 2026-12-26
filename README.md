@@ -20,6 +20,7 @@
 
 ## Denenecek karşılaştırmalar
 
+- **Sıralı dizide eklemeli ve hızlı sıralama.** Eklemeli sıralama diziyi bir kez gezip hiçbir şey yazmadan biter; pivotu uçtan seçen hızlı sıralama ise en kötü haline, O(n²)'ye düşer.
 - **Neredeyse sıralı dizide eklemeli ve hızlı sıralama.** Genelde yavaş bilinen eklemeli sıralama burada öne geçer.
 - **Ters sıralı dizide eklemeli ve ikili eklemeli sıralama.** İkili arama karşılaştırmaları çok azaltır, yazma sayısı ise aynı kalır. Neredeyse sıralı dizide tersine, düz eklemeli daha az karşılaştırır.
 - **Neredeyse sıralı dizide kabarcık ve kokteyl sıralama.** Kokteyl sıralama sola doğru da tur attığı için yerinden kaymış küçük değerleri bir turda geri getirir.

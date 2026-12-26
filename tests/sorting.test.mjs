@@ -26,6 +26,21 @@ test("girdi üretici istenen uzunlukta ve pozitif değer verir", () => {
   }
 });
 
+test("sıralı dizi en iyi durumu gösterir: uyum sağlayanlar tek turda bitirir, hiçbiri değer bozmaz", () => {
+  const input = makeArray("sorted", 40);
+  assert.deepEqual(input, ascending(input));
+  const run = (id) => {
+    const steps = [...SORTS[id].run([...input])];
+    return replaySort(input, steps, steps.length);
+  };
+  for (const id of ["bubble", "cocktail", "insertion"]) {
+    assert.equal(run(id).comparisons, 39, id);
+    assert.equal(run(id).writes, 0, id);
+  }
+  assert.equal(run("selection").comparisons, 40 * 39 / 2); // sıralı olduğunu fark etmez
+  assert.equal(run("quick").comparisons, 40 * 39 / 2); // uçtaki pivot için en kötü hal
+});
+
 test("bilinen karşılaştırma sayıları", () => {
   const count = (id, input) => {
     const steps = [...SORTS[id].run([...input])];

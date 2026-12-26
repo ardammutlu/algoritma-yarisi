@@ -415,6 +415,7 @@ export function stabilityText({ stable }) {
 export const INPUTS = {
   random: "Rastgele",
   nearly: "Neredeyse sıralı",
+  sorted: "Sıralı",
   reversed: "Ters sıralı",
   few: "Çok tekrarlı",
 };
@@ -422,6 +423,7 @@ export const INPUTS = {
 export function makeArray(kind, n, random = Math.random) {
   const a = Array.from({ length: n }, (_, i) => i + 1);
   const pick = () => Math.floor(random() * n);
+  if (kind === "sorted") return a;
   if (kind === "reversed") return a.reverse();
   if (kind === "few") return a.map(() => Math.ceil((pick() + 1) / n * 5) * Math.ceil(n / 5));
   if (kind === "nearly") {
