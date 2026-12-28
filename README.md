@@ -15,6 +15,7 @@
 - Karşılaştırma, yazma, incelenen hücre ve yol maliyeti sayılır.
 - Her sıralamanın kararlı olup olmadığı, yani eşit değerlerin sırasını koruyup korumadığı yazar.
 - Dizi hazır türlerden seçilebilir ya da "Kendi dizim" ile elle yazılabilir (2–80 sayı, 0–999); bağlantıya o da eklenir.
+- "Bütün algoritmaları karşılaştır" tablosu, hepsinin ekrandaki dizide ya da haritadaki sayılarını yan yana gösterir.
 - Haritaya duvar ve çamur çizilebilir; başlangıç ve hedef sürüklenebilir.
 - Harita klavyeyle de çizilir: Tab ile haritaya geçince oklar imleci gezdirir, boşluk seçili zemini çizer, Shift ile oklar çizerek ilerler. Başlangıcın ya da hedefin üstünde boşluk onu eline alır, ikinci basış bırakır.
 - Boşluk tuşu oynatır, ok tuşları (düğmelere tıkladıktan sonra da) bir adım ilerletir ya da geri alır.
@@ -52,6 +53,7 @@ Her algoritma, yaptığı her işlemi bildiren bir JavaScript üreteci (`functio
 site/sorting.js      sıralama algoritmaları
 site/share.js        paylaşılabilir bağlantı ve tohumlu rastgele sayı
 site/pathfinding.js  yol bulma, labirent ve arazi üretimi
+site/compare.js      bütün algoritmaların karşılaştırma tablosu
 site/keys.js         klavye kısayolları
 site/app.js          arayüz ve çizim
 tests/               Node testleri

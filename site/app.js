@@ -1,5 +1,6 @@
 import { INPUTS, SORTS, makeArray, parseValues, replaySort, stabilityText } from "./sorting.js";
 import { MUD, PATHS, ROAD, WALL, cellText, emptyGrid, makeMaze, makeTerrain, replayPath } from "./pathfinding.js";
+import { COLUMNS, best, compareAll } from "./compare.js";
 import { moveCursor, shortcut } from "./keys.js";
 import { applyEdits, newSeed, readShare, seededRandom, writeEdits, writeShare } from "./share.js";
 
@@ -34,6 +35,7 @@ const lanes = [0, 1].map((index) => {
     saveShare();
     setupLane(lane);
     seek(0);
+    drawCompare();
   });
   return lane;
 });
@@ -110,8 +112,31 @@ function saveShare() {
 
 function reload() {
   saveShare();
-  lanes.forEach(setupLane);
+  setupLanes();
   seek(0);
+}
+
+function setupLanes() {
+  lanes.forEach(setupLane);
+  drawCompare();
+}
+
+// Tablo kapalıyken hiçbir şey hesaplanmaz.
+function drawCompare() {
+  if (!$("compare").open) return;
+  const rows = compareAll(catalog(), mode, mode === "sort" ? array : grid), columns = COLUMNS[mode];
+  $("compare-caption").textContent = `${mode === "sort" ? "Ekrandaki dizide, en az adım atandan"
+    : "Ekrandaki haritada, en az hücre inceleyenden"} başlayarak. En iyi değerler kalın, yarışanlar renkli.`;
+  $("compare-head").replaceChildren(...["Algoritma", ...columns.map(([, title]) => title)]
+    .map((textContent) => el("th", { scope: "col", textContent })));
+  $("compare-rows").replaceChildren(...rows.map((row) => {
+    const cells = columns.map(([field]) => {
+      const text = row[field] === null ? "–" : num.format(row[field]);
+      return el("td", {}, row[field] !== null && row[field] === best(rows, field) ? el("strong", { textContent: text }) : text);
+    });
+    return el("tr", { className: chosen[mode].includes(row.id) ? "racing" : "" },
+      el("th", { scope: "row", textContent: row.name }), ...cells);
+  }));
 }
 
 // ---- Çizim ----
@@ -266,7 +291,7 @@ function toggle() {
 function editGrid(change) {
   const finished = position > 0 && position >= length();
   change();
-  lanes.forEach(setupLane);
+  setupLanes();
   seek(finished ? length() : 0); // bitmişse yeni sonucu hemen göster
 }
 
@@ -390,7 +415,7 @@ $("input-values").addEventListener("input", () => {
   $("values-error").textContent = error; // yazım bitene kadar son geçerli dizi ekranda kalır
   if (!values) return;
   array = values;
-  lanes.forEach(setupLane);
+  setupLanes();
   seek(0);
 });
 $("input-values").addEventListener("change", saveShare); // her tuşta değil: tarayıcılar sık adres değişimini engeller
@@ -414,6 +439,7 @@ for (const form of document.forms) form.addEventListener("submit", (event) => ev
 for (const button of document.querySelectorAll("[data-mode]")) {
   button.addEventListener("click", () => { mode = button.dataset.mode; setupMode(); });
 }
+$("compare").addEventListener("toggle", drawCompare);
 $("play").addEventListener("click", toggle);
 $("restart").addEventListener("click", () => seek(0));
 $("back").addEventListener("click", () => seek(position - 1));

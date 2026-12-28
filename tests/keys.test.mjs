@@ -17,6 +17,7 @@ test("bir düğmeye tıkladıktan sonra oklar çalışmaya devam eder", () => {
   assert.equal(press("ArrowRight", "button"), "next");
   assert.equal(press("ArrowLeft", "button"), "previous");
   assert.equal(press(" ", "button"), null); // boşluk odaktaki düğmenin kendisine basar
+  assert.equal(press(" ", "summary"), null); // karşılaştırma tablosunun başlığını açar
 });
 
 test("seçim kutusu, kaydırıcı ve haritanın tuşlarına karışılmaz", () => {

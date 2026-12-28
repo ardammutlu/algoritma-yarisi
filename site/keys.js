@@ -6,8 +6,8 @@ export function shortcut({ key, target, ctrlKey, metaKey, altKey }) {
   if (target.closest("input, select, canvas")) return null;
   if (key === "ArrowRight") return "next";
   if (key === "ArrowLeft") return "previous";
-  // Odaktaki düğmeye boşlukla basılır; oynatmayı da değiştirirsek iki iş birden olur.
-  if (key === " " && !target.closest("button")) return "toggle";
+  // Odaktaki düğmeye ve açılır başlığa boşlukla basılır; oynatmayı da değiştirirsek iki iş birden olur.
+  if (key === " " && !target.closest("button, summary")) return "toggle";
   return null;
 }
 

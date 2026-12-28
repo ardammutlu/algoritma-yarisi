@@ -56,6 +56,17 @@ canvas { display: block; width: 100%; margin: 12px 0; }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
 .legend i { width: 12px; height: 12px; border-radius: 3px; }
 
+.compare { margin-top: 18px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+.compare summary { cursor: pointer; font-weight: 600; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+caption { padding: 10px 0 6px; color: var(--ink-2); text-align: left; }
+th, td { padding: 6px 8px; border-top: 1px solid var(--line); text-align: right; font-variant-numeric: tabular-nums; }
+th { font-weight: 400; }
+thead th { color: var(--ink-2); }
+th:first-child { text-align: left; }
+tr.racing { background: var(--mark); }
+
 .transport { position: fixed; inset: auto 0 0; display: flex; align-items: center; justify-content: center; gap: 14px; padding: 12px 20px; background: var(--surface); border-top: 1px solid var(--line); }
 .buttons { display: flex; gap: 6px; }
 .primary { min-width: 96px; font-weight: 600; }
