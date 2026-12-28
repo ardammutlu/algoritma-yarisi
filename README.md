@@ -8,7 +8,7 @@
 
 | Konu | Algoritmalar |
 |---|---|
-| Sıralama | Kabarcık, kokteyl, taraklı, seçmeli, döngü, eklemeli, ikili eklemeli, Shell, birleştirmeli, doğal birleştirmeli, hızlı, hızlı (ortanca pivot), hızlı (üç yollu), yığın, sayarak, basamak |
+| Sıralama | Kabarcık, kokteyl, taraklı, seçmeli, döngü, eklemeli, ikili eklemeli, Shell, birleştirmeli, doğal birleştirmeli, hızlı, hızlı (ortanca pivot), hızlı (üç yollu), introsort, yığın, sayarak, basamak |
 | Yol bulma | BFS, iki yönlü BFS, DFS, açgözlü (en iyi önce), Dijkstra, A*, ağırlıklı A* |
 
 - Her adımda sözde kodun çalışan satırı vurgulanır.
@@ -32,6 +32,7 @@
 - **Ters sıralı dizide hızlı ve birleştirmeli sıralama.** Pivot hep uçtan seçildiği için hızlı sıralama O(n²)'ye düşer.
 - **Ters sıralı dizide hızlı ve ortanca pivotlu hızlı sıralama.** Pivotu baştaki, ortadaki ve sondaki elemanın ortancasından seçmek bu en kötü durumu ortadan kaldırır. Çok tekrarlı dizide ise ikisi de yavaşlar, çünkü eşit değerler pivotun hep aynı yanına düşer.
 - **Çok tekrarlı dizide hızlı ve üç yollu hızlı sıralama.** Üç yollu bölme pivota eşit değerleri bir kerede yerine koyar; yalnızca birkaç farklı değer varken birkaç turda biter.
+- **Sıralı ya da ters sıralı dizide hızlı sıralama ve introsort.** Introsort hızlı sıralamayla başlar; bölmeler dengesiz gidince o parçayı yığın sıralamasına bırakır, böylece O(n²)'ye düşmez. C++'taki `std::sort` bu yöntemi kullanır.
 - **Çamurlu arazide BFS ve Dijkstra.** BFS daha kısa, Dijkstra daha ucuz yolu bulabilir.
 - **Boş haritada BFS ve iki yönlü BFS.** İkisi de en az adımlı yolu bulur; iki yönlü arama başlangıçtan ve hedeften yayılıp ortada buluştuğu için daha az hücre inceler.
 - **Boş haritada Dijkstra ve A\*.** İkisi de en ucuz yolu bulur, A* çok daha az hücre inceler.

@@ -187,6 +187,26 @@ test("kararlılık bilgisi doğru: kararlılar eşitlerin sırasını korur, öt
   }
 });
 
+test("introsort hızlı sıralamanın kötü girdilerinde yığına geçer, rastgelede geçmez", () => {
+  const run = (id, input) => {
+    const steps = [...SORTS[id].run([...input])];
+    return { lines: new Set(steps.map((step) => step.at(-1))), ...replaySort(input, steps, steps.length) };
+  };
+  for (const kind of ["sorted", "reversed"]) {
+    const input = makeArray(kind, 80), intro = run("intro", input);
+    assert.ok(intro.lines.has(2), kind);
+    assert.ok(intro.comparisons * 1.5 < run("quick", input).comparisons, kind);
+  }
+  let heaps = 0;
+  for (let k = 0; k < 50; k++) {
+    const { lines } = run("intro", makeArray("random", 80, seededRandom(`intro${k}`)));
+    assert.ok(lines.has(1) && lines.has(3));
+    if (lines.has(2)) heaps++;
+  }
+  assert.ok(heaps < 10);
+  assert.deepEqual([...run("intro", makeArray("random", 8)).lines], [1]); // küçük dizi yalnızca eklemeli
+});
+
 test("sayarak sıralama hiç karşılaştırma yapmaz", () => {
   const input = makeArray("few", 40), steps = [...SORTS.counting.run([...input])];
   const state = replaySort(input, steps, steps.length);

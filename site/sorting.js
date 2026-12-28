@@ -166,6 +166,27 @@ function* quickThreeWay(a, lo = 0, hi = a.length - 1) {
   yield* quickThreeWay(a, gt + 1, hi);
 }
 
+// `sort`u yalnızca a[lo..hi] üzerinde çalıştırır; bütün adımları sözde kodun `line` satırını gösterir.
+// Yalnızca karşılaştıran ve yer değiştiren sıralamalar için.
+function* onRange(sort, a, lo, hi, line) {
+  for (const [type, i, j] of sort(a.slice(lo, hi + 1))) {
+    if (type === "swap") yield* swap(a, lo + i, lo + j, line);
+    else yield [type, lo + i, lo + j, line];
+  }
+}
+
+// C++'taki std::sort'un yöntemi: hızlı sıralamayla başlar, bölmeler dengesiz gidip derinlik
+// 2·log₂n'yi aşınca o parçayı yığın sıralamasına bırakır, küçük parçaları eklemeliyle bitirir.
+// Pivot bilerek uçtan seçilir ki kötü girdide yığına geçiş görülebilsin.
+const SMALL = 8;
+function* intro(a, lo = 0, hi = a.length - 1, depth = 2 * Math.floor(Math.log2(a.length || 1))) {
+  if (hi - lo < SMALL) return yield* onRange(insertion, a, lo, hi, 1);
+  if (depth === 0) return yield* onRange(heap, a, lo, hi, 2);
+  const border = yield* partition(a, lo, hi, 3);
+  yield* intro(a, lo, border - 1, depth - 1);
+  yield* intro(a, border + 1, hi, depth - 1);
+}
+
 // Aralıklı eklemeli sıralama; aralıklar Knuth dizisi: ... 40, 13, 4, 1
 function* shell(a) {
   let gap = 1;
@@ -435,6 +456,18 @@ export const SORTS = {
       "    küçükse a[i] ile a[k]'yı değiştir, i++, k++",
       "    büyükse a[i] ile a[b]'yi değiştir, b--",
       "  pivota eşitler yerinde; soldakileri ve sağdakileri ayrı ayrı sırala",
+    ],
+  },
+  intro: {
+    name: "Introsort", run: intro, average: "O(n log n)", worst: "O(n log n)", space: "O(log n)", stable: false,
+    code: [
+      "sırala(sol, sağ, derinlik):  (derinlik 2·⌊log₂n⌋'den başlar)",
+      `  en çok ${SMALL} eleman kaldıysa eklemeli sıralamayla bitir`,
+      "  derinlik 0'a indiyse yığın sıralamasıyla bitir",
+      "  i = sol'dan sağ-1'e kadar: a[i]'yi pivotla (a[sağ]) karşılaştır",
+      "    küçükse a[i] ile a[sınır]'ı değiştir, sınır++",
+      "  pivotu sınıra koy",
+      "  sınırın iki yanını derinlik-1 ile ayrı ayrı sırala",
     ],
   },
   shell: {
