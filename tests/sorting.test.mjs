@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { INPUTS, SORTS, makeArray, replaySort, stabilityText } from "../site/sorting.js";
+import { INPUTS, SORTS, makeArray, parseValues, replaySort, stabilityText } from "../site/sorting.js";
 import { seededRandom } from "../site/share.js";
 
 const ascending = (a) => [...a].sort((x, y) => x - y);
@@ -23,6 +23,28 @@ test("girdi üretici istenen uzunlukta ve pozitif değer verir", () => {
     const a = makeArray(kind, 40);
     assert.equal(a.length, 40);
     assert.ok(a.every((v) => v >= 1 && v <= 40));
+  }
+});
+
+test("elle yazılan dizi okunur, yanlış olanın nedeni söylenir", () => {
+  assert.deepEqual(parseValues(" 5, 3;8  1\n0 "), { values: [5, 3, 8, 1, 0] });
+  assert.deepEqual(parseValues("7,7"), { values: [7, 7] });
+  assert.equal(parseValues(Array(80).fill(999).join(" ")).values.length, 80);
+  for (const [text, part] of [["", "şu an 0"], ["5", "şu an 1"], ["5, -3", '"-3"'], ["5 2.5", '"2.5"'],
+    ["elma 3", '"elma"'], ["1 1000", '"1000"'], [Array(81).fill(1).join(" "), "şu an 81"]]) {
+    const { values, error } = parseValues(text);
+    assert.equal(values, undefined, text);
+    assert.ok(error.includes(part), error);
+  }
+});
+
+test("elle yazılabilecek uç diziler de sıralanır", () => {
+  for (const input of [[0, 0], [999, 0], [0, 999, 0, 500, 999], Array(80).fill(0)]) {
+    for (const [id, sort] of Object.entries(SORTS)) {
+      const array = [...input];
+      for (const _ of sort.run(array));
+      assert.deepEqual(array, ascending(input), id);
+    }
   }
 });
 

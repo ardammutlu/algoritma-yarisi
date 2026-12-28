@@ -1,4 +1,4 @@
-import { INPUTS, SORTS, makeArray, replaySort, stabilityText } from "./sorting.js";
+import { INPUTS, SORTS, makeArray, parseValues, replaySort, stabilityText } from "./sorting.js";
 import { MUD, PATHS, ROAD, WALL, cellText, emptyGrid, makeMaze, makeTerrain, replayPath } from "./pathfinding.js";
 import { moveCursor, shortcut } from "./keys.js";
 import { applyEdits, newSeed, readShare, seededRandom, writeEdits, writeShare } from "./share.js";
@@ -85,8 +85,14 @@ function setupMode() {
   reload();
 }
 
+const isCustom = () => $("input-kind").value === "custom";
+
 function buildArray() {
-  array = makeArray($("input-kind").value, +$("input-size").value, seededRandom(arraySeed));
+  $("values-label").hidden = !isCustom();
+  $("size-label").hidden = $("new-array").hidden = isCustom();
+  $("values-error").textContent = "";
+  if (isCustom()) $("input-values").value = array.join(", "); // ekrandaki dizi düzenlenmeye hazır gelir
+  else array = makeArray($("input-kind").value, +$("input-size").value, seededRandom(arraySeed));
 }
 
 const seededGrid = () => MAPS[mapKind](ROWS, COLS, seededRandom(mapSeed));
@@ -98,7 +104,7 @@ function buildGrid(edits = "") {
 function saveShare() {
   history.replaceState(null, "", writeShare({
     mode, sorts: chosen.sort, paths: chosen.path, kind: $("input-kind").value,
-    size: +$("input-size").value, arraySeed, map: mapKind, mapSeed, edits: writeEdits(seededGrid(), grid),
+    size: +$("input-size").value, arraySeed, values: array, map: mapKind, mapSeed, edits: writeEdits(seededGrid(), grid),
   }));
 }
 
@@ -123,7 +129,7 @@ function prepare(canvas, height) {
 function drawSort(lane, count) {
   const state = replaySort(array, lane.steps, count);
   const height = 220, [ctx, width] = prepare(lane.canvas, height);
-  const n = array.length, slot = width / n, gap = slot > 5 ? 2 : 1, max = Math.max(...array);
+  const n = array.length, slot = width / n, gap = slot > 5 ? 2 : 1, max = Math.max(...array) || 1;
   const [type, i, x] = state.active ?? [];
   state.array.forEach((value, k) => {
     const hit = type && (k === i || (type !== "set" && k === x));
@@ -378,7 +384,16 @@ const newGrid = (kind) => {
   buildGrid();
   reload();
 };
-$("input-kind").append(...Object.entries(INPUTS).map(([id, name]) => new Option(name, id)));
+$("input-kind").append(...Object.entries(INPUTS).map(([id, name]) => new Option(name, id)), new Option("Kendi dizim", "custom"));
+$("input-values").addEventListener("input", () => {
+  const { values, error = "" } = parseValues($("input-values").value);
+  $("values-error").textContent = error; // yazım bitene kadar son geçerli dizi ekranda kalır
+  if (!values) return;
+  array = values;
+  lanes.forEach(setupLane);
+  seek(0);
+});
+$("input-values").addEventListener("change", saveShare); // her tuşta değil: tarayıcılar sık adres değişimini engeller
 $("input-kind").addEventListener("change", newArray);
 $("input-size").addEventListener("change", newArray);
 $("new-array").addEventListener("click", newArray);
@@ -427,6 +442,7 @@ chosen.sort = shared.sorts;
 chosen.path = shared.paths;
 $("input-kind").value = shared.kind;
 $("input-size").value = shared.size;
+array = shared.values;
 buildArray();
 buildGrid(shared.edits);
 readColors();

@@ -35,6 +35,15 @@ test("sıralama yarışı bağlantıya yazılır ve geri okunur", () => {
   assert.deepEqual(readShare(query, defaults, options), state);
 });
 
+test("elle yazılan dizi bağlantıya yazılır ve geri okunur", () => {
+  const query = writeShare({ ...defaults, kind: "custom", values: [5, 30, 0, 5] });
+  assert.equal(query, "?mod=siralama&a=bubble&b=quick&dizi=custom&degerler=5-30-0-5");
+  assert.deepEqual(readShare(query, defaults, options), { ...defaults, kind: "custom", values: [5, 30, 0, 5] });
+  for (const broken of ["", "&degerler=", "&degerler=5", "&degerler=5-x", "&degerler=5-1000"]) {
+    assert.deepEqual(readShare(`?mod=siralama&dizi=custom${broken}`, defaults, options), defaults, broken);
+  }
+});
+
 test("yol bulma yarışı bağlantıya yazılır ve geri okunur", () => {
   const state = { ...defaults, mode: "path", paths: ["dijkstra", "astar"], map: "maze", mapSeed: "m4z3" };
   const query = writeShare(state);

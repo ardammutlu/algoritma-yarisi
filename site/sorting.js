@@ -544,6 +544,19 @@ export function makeArray(kind, n, random = Math.random) {
   return a;
 }
 
+// Kullanıcının yazdığı dizi: "5, 3 8" -> { values: [5, 3, 8] }; okunamazsa { error }.
+// Üst sınır, sayarak sıralamanın ve sütun çiziminin makul kalması içindir.
+export const VALUES = { min: 2, max: 80, largest: 999 };
+export function parseValues(text) {
+  const parts = text.split(/[\s,;]+/).filter(Boolean);
+  const wrong = parts.find((p) => !/^\d+$/.test(p) || +p > VALUES.largest);
+  if (wrong !== undefined) return { error: `"${wrong}" olmaz; 0 ile ${VALUES.largest} arasında tam sayılar yazın.` };
+  if (parts.length < VALUES.min || parts.length > VALUES.max) {
+    return { error: `${VALUES.min} ile ${VALUES.max} arasında sayı yazın (şu an ${parts.length}).` };
+  }
+  return { values: parts.map(Number) };
+}
+
 // İlk `count` adımı uygulayıp o andaki görüntüyü verir; geri sarma da bununla yapılır.
 export function replaySort(input, steps, count) {
   const state = { array: [...input], comparisons: 0, writes: 0, active: null };

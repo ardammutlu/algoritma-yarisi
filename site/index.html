@@ -20,10 +20,14 @@
 
 <form class="setup" id="sort-setup" aria-label="Sıralama ayarları">
   <label>Dizi <select id="input-kind"></select></label>
-  <label>Eleman sayısı
+  <label id="values-label" hidden>Değerler
+    <input type="text" id="input-values" autocomplete="off" inputmode="text" aria-describedby="values-error" placeholder="Örn: 5, 3, 8, 1">
+  </label>
+  <label id="size-label">Eleman sayısı
     <select id="input-size"><option>10</option><option>20</option><option selected>40</option><option>80</option></select>
   </label>
   <button type="button" id="new-array">Yeni dizi</button>
+  <p id="values-error" class="error" role="status"></p>
 </form>
 
 <form class="setup" id="path-setup" aria-label="Harita ayarları" hidden>

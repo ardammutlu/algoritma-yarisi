@@ -1,3 +1,5 @@
+import { parseValues } from "./sorting.js";
+
 // Yarışın ayarları adres çubuğunda tutulur; aynı bağlantıyı açan aynı diziyi ve haritayı görür.
 // Rastgele diziler ve haritalar bir tohumdan üretildiği için bağlantıya tohum yazmak yeterli.
 
@@ -58,8 +60,11 @@ export function writeShare(s) {
   q.set("b", b);
   if (s.mode === "sort") {
     q.set("dizi", s.kind);
-    q.set("n", s.size);
-    q.set("tohum", s.arraySeed);
+    if (s.kind === "custom") q.set("degerler", s.values.join("-")); // virgül adreste %2C olurdu
+    else {
+      q.set("n", s.size);
+      q.set("tohum", s.arraySeed);
+    }
   } else {
     q.set("harita", invert(MAPS)[s.map]);
     if (s.map !== "empty") q.set("tohum", s.mapSeed);
@@ -81,6 +86,10 @@ export function readShare(search, defaults, options) {
   const validSeed = seed && /^[0-9a-z]{1,12}$/.test(seed);
   if (mode === "sort") {
     if (options.kinds.includes(q.get("dizi"))) s.kind = q.get("dizi");
+    if (q.get("dizi") === "custom") {
+      const { values } = parseValues((q.get("degerler") ?? "").replaceAll("-", " "));
+      if (values) Object.assign(s, { kind: "custom", values });
+    }
     if (options.sizes.includes(Number(q.get("n")))) s.size = Number(q.get("n"));
     if (validSeed) s.arraySeed = seed;
   } else {

@@ -18,7 +18,8 @@ body { margin: 0 auto; max-width: 1240px; padding: 20px 20px 110px; background: 
 h1 { margin: 0; font-size: 24px; letter-spacing: -.01em; }
 header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 button, select { min-height: 38px; padding: 0 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
-button:hover, select:hover { border-color: var(--ink-2); }
+input[type="text"] { min-height: 38px; padding: 0 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); font: inherit; }
+button:hover, select:hover, input[type="text"]:hover { border-color: var(--ink-2); }
 button:disabled { opacity: .45; cursor: default; }
 :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 nav { display: flex; gap: 6px; }
@@ -28,6 +29,9 @@ nav button[aria-pressed="true"], .primary { background: var(--ink); border-color
 .setup { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin: 18px 0; }
 .setup label, .transport label { color: var(--ink-2); font-size: 14px; }
 .setup > label { display: grid; gap: 4px; }
+#values-label { flex: 0 1 460px; }
+.error { flex-basis: 100%; margin: 0; font-size: 14px; }
+.error:empty { display: none; }
 #path-setup { align-items: center; }
 fieldset { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin: 0; padding: 0; border: 0; }
 fieldset legend { float: left; padding: 0; color: var(--ink-2); font-size: 14px; }

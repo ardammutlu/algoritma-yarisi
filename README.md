@@ -14,6 +14,7 @@
 - Her adımda sözde kodun çalışan satırı vurgulanır.
 - Karşılaştırma, yazma, incelenen hücre ve yol maliyeti sayılır.
 - Her sıralamanın kararlı olup olmadığı, yani eşit değerlerin sırasını koruyup korumadığı yazar.
+- Dizi hazır türlerden seçilebilir ya da "Kendi dizim" ile elle yazılabilir (2–80 sayı, 0–999); bağlantıya o da eklenir.
 - Haritaya duvar ve çamur çizilebilir; başlangıç ve hedef sürüklenebilir.
 - Harita klavyeyle de çizilir: Tab ile haritaya geçince oklar imleci gezdirir, boşluk seçili zemini çizer, Shift ile oklar çizerek ilerler. Başlangıcın ya da hedefin üstünde boşluk onu eline alır, ikinci basış bırakır.
 - Boşluk tuşu oynatır, ok tuşları (düğmelere tıkladıktan sonra da) bir adım ilerletir ya da geri alır.
@@ -43,7 +44,7 @@ Yarış, adım sayısını karşılaştırır. Gerçek çalışma süresi önbel
 
 ## Nasıl çalışıyor
 
-Adres çubuğu yarışın ayarlarını tutar (`?mod=siralama&a=shell&b=quick&dizi=nearly&n=80&tohum=q1w2`). Diziler ve haritalar bu tohumdan üretildiği için bağlantıyı açan kişi aynı yarışı görür. Haritaya elle çizilenler de, tohumdan üretilen haritadan farkı olarak, bağlantıya eklenir (`&cizim=…`).
+Adres çubuğu yarışın ayarlarını tutar (`?mod=siralama&a=shell&b=quick&dizi=nearly&n=80&tohum=q1w2`). Diziler ve haritalar bu tohumdan üretildiği için bağlantıyı açan kişi aynı yarışı görür. Elle yazılan dizi olduğu gibi (`&dizi=custom&degerler=5-3-8`), haritaya elle çizilenler ise tohumdan üretilen haritadan farkı olarak bağlantıya eklenir (`&cizim=…`).
 
 Her algoritma, yaptığı her işlemi bildiren bir JavaScript üreteci (`function*`). Adımlar baştan bir listeye alınır; ekrandaki görüntü, listenin ilk *k* adımı yeniden uygulanarak bulunur. Geri sarma da bu sayede ayrıca kod gerektirmez.
 
