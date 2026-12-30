@@ -1,6 +1,6 @@
 import { INPUTS, SORTS, makeArray, parseValues, replaySort, stabilityText } from "./sorting.js";
 import { MUD, PATHS, ROAD, WALL, cellText, emptyGrid, makeMaze, makeTerrain, replayPath } from "./pathfinding.js";
-import { COLUMNS, best, compareAll } from "./compare.js";
+import { COLUMNS, GROWTH_SIZES, best, compareAll, growth } from "./compare.js";
 import { pathStepText, sortStepText } from "./explain.js";
 import { moveCursor, shortcut } from "./keys.js";
 import { applyEdits, newSeed, readShare, seededRandom, writeEdits, writeShare } from "./share.js";
@@ -124,6 +124,7 @@ function setupLanes() {
 
 // Tablo kapalıyken hiçbir şey hesaplanmaz.
 function drawCompare() {
+  drawGrowth();
   if (!$("compare").open) return;
   const rows = compareAll(catalog(), mode, mode === "sort" ? array : grid), columns = COLUMNS[mode];
   $("compare-caption").textContent = `${mode === "sort" ? "Ekrandaki dizide, en az adım atandan"
@@ -138,6 +139,24 @@ function drawCompare() {
     return el("tr", { className: chosen[mode].includes(row.id) ? "racing" : "" },
       el("th", { scope: "row", textContent: row.name }), ...cells);
   }));
+}
+
+const one = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+function drawGrowth() {
+  $("growth").hidden = mode !== "sort";
+  if (mode !== "sort" || !$("growth").open) return;
+  const kind = isCustom() ? "random" : $("input-kind").value; // elle yazılan dizi büyütülemez
+  const randoms = [0, 1, 2, 3, 4].map((k) => (n) => seededRandom(`${arraySeed}-${n}-${k}`));
+  $("growth-caption").textContent = `${INPUTS[kind]} dizide ortalama adım sayısı. Son sütun, dizi 40'tan 80'e ` +
+    "çıkınca adımların kaç katına çıktığıdır: 2 civarı O(n), 2'den biraz fazlası O(n log n), 4 civarı O(n²).";
+  $("growth-head").replaceChildren(...["Algoritma", ...GROWTH_SIZES.map((n) => `${n} eleman`), "Artış"]
+    .map((textContent) => el("th", { scope: "col", textContent })));
+  $("growth-rows").replaceChildren(...growth(SORTS, kind, randoms).map((row) =>
+    el("tr", { className: chosen.sort.includes(row.id) ? "racing" : "" },
+      el("th", { scope: "row", textContent: row.name }),
+      ...row.steps.map((steps) => el("td", { textContent: num.format(steps) })),
+      el("td", {}, el("strong", { textContent: `${one.format(row.ratio)} kat` })))));
 }
 
 // ---- Çizim ----
@@ -445,6 +464,7 @@ for (const button of document.querySelectorAll("[data-mode]")) {
   button.addEventListener("click", () => { mode = button.dataset.mode; setupMode(); });
 }
 $("compare").addEventListener("toggle", drawCompare);
+$("growth").addEventListener("toggle", drawGrowth);
 $("play").addEventListener("click", toggle);
 $("restart").addEventListener("click", () => seek(0));
 $("back").addEventListener("click", () => seek(position - 1));

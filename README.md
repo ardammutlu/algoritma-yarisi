@@ -17,6 +17,7 @@
 - Her sıralamanın kararlı olup olmadığı, yani eşit değerlerin sırasını koruyup korumadığı yazar.
 - Dizi hazır türlerden seçilebilir ya da "Kendi dizim" ile elle yazılabilir (2–80 sayı, 0–999); bağlantıya o da eklenir.
 - "Bütün algoritmaları karşılaştır" tablosu, hepsinin ekrandaki dizide ya da haritadaki sayılarını yan yana gösterir.
+- "Dizi büyüdükçe ne oluyor?" tablosu, her sıralamanın 10, 20, 40 ve 80 elemandaki adım sayısını ve dizi iki katına çıkınca adımların kaç katına çıktığını gösterir; O(n²) ile O(n log n) arasındaki fark böyle görülür.
 - Haritaya duvar ve çamur çizilebilir; başlangıç ve hedef sürüklenebilir.
 - Harita klavyeyle de çizilir: Tab ile haritaya geçince oklar imleci gezdirir, boşluk seçili zemini çizer, Shift ile oklar çizerek ilerler. Başlangıcın ya da hedefin üstünde boşluk onu eline alır, ikinci basış bırakır.
 - Boşluk tuşu oynatır, ok tuşları (düğmelere tıkladıktan sonra da) bir adım ilerletir ya da geri alır.

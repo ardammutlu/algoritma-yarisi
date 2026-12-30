@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { COLUMNS, best, compareAll } from "../site/compare.js";
+import { COLUMNS, GROWTH_SIZES, best, compareAll, growth } from "../site/compare.js";
 import { PATHS, WALL, emptyGrid, makeTerrain, neighbors } from "../site/pathfinding.js";
 import { seededRandom } from "../site/share.js";
 import { SORTS, makeArray } from "../site/sorting.js";
@@ -33,4 +33,21 @@ test("yol yoksa uzunluk ve maliyet boş kalır", () => {
   const rows = compareAll(PATHS, "path", grid);
   assert.ok(rows.every((r) => r.length === null && r.cost === null && r.visited > 0));
   assert.equal(best(rows, "cost"), null);
+});
+
+test("dizi iki katına çıkınca adımlar karmaşıklığa uygun artar", () => {
+  const randoms = Array.from({ length: 10 }, (_, k) => (n) => seededRandom(`t-${n}-${k}`));
+  const table = (kind) => Object.fromEntries(growth(SORTS, kind, randoms).map((r) => [r.id, r]));
+  const near = (row, expected, tolerance) =>
+    assert.ok(Math.abs(row.ratio - expected) < tolerance, `${row.id}: ${row.ratio}`);
+  const random = table("random");
+  for (const id of ["bubble", "selection", "insertion"]) near(random[id], 4, 0.4); // O(n²)
+  for (const id of ["merge", "heap", "quickMedian"]) near(random[id], 2.3, 0.3);  // O(n log n)
+  near(random.counting, 2, 0.1);
+  near(random.radix, 2, 0.1);
+  near(table("sorted").insertion, 2, 0.1); // sıralı dizide tek geçiş
+  near(table("sorted").quick, 4, 0.1);     // en kötü durum
+  assert.equal(table("sorted").insertion.steps.length, GROWTH_SIZES.length);
+  const rows = growth(SORTS, "random", randoms);
+  for (let i = 1; i < rows.length; i++) assert.ok(rows[i - 1].steps.at(-1) <= rows[i].steps.at(-1));
 });
