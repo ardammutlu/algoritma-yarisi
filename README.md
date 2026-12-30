@@ -12,6 +12,7 @@
 | Yol bulma | BFS, iki yönlü BFS, DFS, açgözlü (en iyi önce), Dijkstra, A*, ağırlıklı A* |
 
 - Her adımda sözde kodun çalışan satırı vurgulanır.
+- Bulunulan adım cümleyle de anlatılır: "3. sıradaki 17, 4. sıradaki 9 ile karşılaştırıldı: ilki büyük."
 - Karşılaştırma, yazma, incelenen hücre ve yol maliyeti sayılır.
 - Her sıralamanın kararlı olup olmadığı, yani eşit değerlerin sırasını koruyup korumadığı yazar.
 - Dizi hazır türlerden seçilebilir ya da "Kendi dizim" ile elle yazılabilir (2–80 sayı, 0–999); bağlantıya o da eklenir.
@@ -54,6 +55,7 @@ site/sorting.js      sıralama algoritmaları
 site/share.js        paylaşılabilir bağlantı ve tohumlu rastgele sayı
 site/pathfinding.js  yol bulma, labirent ve arazi üretimi
 site/compare.js      bütün algoritmaların karşılaştırma tablosu
+site/explain.js      adımların cümleyle anlatımı
 site/keys.js         klavye kısayolları
 site/app.js          arayüz ve çizim
 tests/               Node testleri

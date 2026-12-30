@@ -50,6 +50,8 @@ canvas { display: block; width: 100%; margin: 12px 0; }
 .code { margin: 0; padding: 0; list-style: none; font: 13px/1.6 ui-monospace, Menlo, Consolas, monospace; }
 .code li { padding: 0 8px; border-radius: 4px; white-space: pre-wrap; }
 .code li.on { background: var(--mark); }
+/* Yer hep ayrılır; adım değiştikçe altındakiler oynamasın. */
+.note { min-height: 2.8em; margin: 0 0 8px; font-size: 14px; line-height: 1.4; }
 .facts { margin: 10px 0 0; color: var(--ink-2); font-size: 13px; }
 
 .legend { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 14px 0 0; color: var(--ink-2); font-size: 14px; }

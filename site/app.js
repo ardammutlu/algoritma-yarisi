@@ -1,6 +1,7 @@
 import { INPUTS, SORTS, makeArray, parseValues, replaySort, stabilityText } from "./sorting.js";
 import { MUD, PATHS, ROAD, WALL, cellText, emptyGrid, makeMaze, makeTerrain, replayPath } from "./pathfinding.js";
 import { COLUMNS, best, compareAll } from "./compare.js";
+import { pathStepText, sortStepText } from "./explain.js";
 import { moveCursor, shortcut } from "./keys.js";
 import { applyEdits, newSeed, readShare, seededRandom, writeEdits, writeShare } from "./share.js";
 
@@ -27,7 +28,7 @@ const lanes = [0, 1].map((index) => {
   const find = (selector) => root.querySelector(selector);
   const lane = {
     index, root, steps: [], select: find(".algorithm"), canvas: find("canvas"),
-    result: find(".result"), stats: find(".stats"), code: find(".code"), facts: find(".facts"),
+    result: find(".result"), stats: find(".stats"), code: find(".code"), facts: find(".facts"), note: find(".note"),
   };
   lane.select.setAttribute("aria-label", `${index + 1}. algoritma`);
   lane.select.addEventListener("change", () => {
@@ -237,6 +238,10 @@ function drawLane(lane) {
       el("dd", { textContent: typeof value === "number" ? num.format(value) : value }))));
   const line = !done && count > 0 ? lane.steps[count - 1].at(-1) : -1;
   [...lane.code.children].forEach((li, i) => li.classList.toggle("on", i === line));
+  const step = !done && count > 0 ? lane.steps[count - 1] : null;
+  lane.note.setAttribute("aria-live", playing ? "off" : "polite"); // oynarken her adım okunmasın
+  lane.note.textContent = !step ? "" : mode === "sort"
+    ? sortStepText(replaySort(array, lane.steps, count).array, step) : pathStepText(grid, step);
   let text = "";
   if (done && mode === "path" && lane.steps.at(-1)?.[0] !== "path") text = "Yol yok";
   else if (done) text = `${num.format(total)} adımda bitti`;
