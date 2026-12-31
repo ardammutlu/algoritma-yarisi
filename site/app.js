@@ -243,7 +243,7 @@ function drawPath(lane, count) {
   lane.canvas.setAttribute("aria-label", `${lane.algorithm.name}, ${ROWS} satır ${COLS} sütun harita. ` +
     "Oklarla gezin, boşlukla çizin.");
   return [
-    ["İncelenen hücre", state.visited.size],
+    ["İncelenen hücre", state.visits],
     ["Yol uzunluğu", done && found ? state.path.length - 1 : "–"],
     ["Yol maliyeti", done && found ? state.cost : "–"],
   ];

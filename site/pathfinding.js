@@ -143,6 +143,29 @@ const bestFirst = (heuristic) => function* (grid) {
   }
 };
 
+// Öncelik kuyruğu yerine düz kuyruk kullanır. Bir hücreye sonradan daha ucuz bir yol bulunursa
+// hücre yeniden incelenir; bu yüzden hedefe varınca değil, kuyruk boşalınca biter.
+function* bellmanFord(grid) {
+  const from = new Map([[grid.start, null]]), cost = new Map([[grid.start, 0]]);
+  const queue = [grid.start], waiting = new Set(queue);
+  for (let head = 0; head < queue.length; head++) {
+    const cell = queue[head];
+    waiting.delete(cell);
+    yield ["visit", cell, 2];
+    for (const next of neighbors(grid, cell)) {
+      const total = cost.get(cell) + grid.cells[next];
+      if (total >= (cost.get(next) ?? Infinity)) continue;
+      cost.set(next, total);
+      from.set(next, cell);
+      if (waiting.has(next)) continue;
+      waiting.add(next);
+      queue.push(next);
+      yield ["open", next, 4];
+    }
+  }
+  if (from.has(grid.goal)) yield* tracePath(from, grid, 5);
+}
+
 // Ağırlıklı A*: tahmini WEIGHT katı sayar, hedefe daha doğrudan gider. Bulduğu yol
 // en ucuz olmayabilir ama maliyeti hiçbir zaman en ucuzun WEIGHT katını aşmaz.
 export const WEIGHT = 2;
@@ -217,6 +240,17 @@ export const PATHS = {
       ...END,
       "    her komşu için yeni maliyeti hesapla",
       "    daha ucuzsa maliyetiyle kuyruğa ekle",
+    ],
+  },
+  bellmanFord: {
+    name: "Bellman-Ford (kuyruklu)", run: bellmanFord, weighted: true, optimal: "En düşük maliyet",
+    code: [
+      "kuyruğa başlangıcı 0 maliyetle koy",
+      "kuyruk boşalana kadar:",
+      "    hücre = kuyruğun başındaki",
+      "    her komşu için yeni maliyeti hesapla",
+      "    daha ucuzsa maliyetini yaz, kuyrukta değilse sonuna ekle",
+      "hedefe ulaşıldıysa yolu geri izle",
     ],
   },
   astar: {
@@ -294,11 +328,12 @@ export function makeTerrain(rows, cols, random = Math.random) {
 }
 
 export function replayPath(grid, steps, count) {
-  const state = { open: new Set(), visited: new Set(), path: [], cost: 0 };
+  // visits: kaç kez hücre incelendi. Bellman-Ford aynı hücreyi birkaç kez inceleyebilir.
+  const state = { open: new Set(), visited: new Set(), visits: 0, path: [], cost: 0 };
   for (let k = 0; k < count; k++) {
     const [type, cell] = steps[k];
     if (type === "open") state.open.add(cell);
-    else if (type === "visit") { state.open.delete(cell); state.visited.add(cell); }
+    else if (type === "visit") { state.open.delete(cell); state.visited.add(cell); state.visits++; }
     else {
       if (state.path.length) state.cost += grid.cells[cell];
       state.path.push(cell);

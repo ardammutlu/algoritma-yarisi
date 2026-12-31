@@ -18,8 +18,8 @@ export function compareAll(catalog, mode, input) {
       const { comparisons, writes } = replaySort(input, steps, steps.length);
       return { id, name, comparisons, writes, steps: steps.length };
     }
-    const steps = [...run(input)], { visited, path, cost } = replayPath(input, steps, steps.length);
-    return { id, name, visited: visited.size, length: path.length ? path.length - 1 : null, cost: path.length ? cost : null };
+    const steps = [...run(input)], { visits, path, cost } = replayPath(input, steps, steps.length);
+    return { id, name, visited: visits, length: path.length ? path.length - 1 : null, cost: path.length ? cost : null };
   });
   const key = mode === "sort" ? "steps" : "visited";
   return rows.sort((a, b) => a[key] - b[key]);

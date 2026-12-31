@@ -71,6 +71,22 @@ test("A* Dijkstra'dan fazla hücre incelemez", () => {
   assert.ok(solve("astar", grid).visited.size < solve("dijkstra", grid).visited.size);
 });
 
+test("Bellman-Ford çamurun çevresini yeniden inceler, ötekiler her hücreye bir kez bakar", () => {
+  let again = 0;
+  for (let k = 0; k < 50; k++) {
+    const grid = makeTerrain(17, 31, seededRandom(`arazi${k}`));
+    for (const id of Object.keys(PATHS)) {
+      const { visits, visited } = solve(id, grid);
+      if (id !== "bellmanFord") assert.equal(visits, visited.size, id);
+      else if (visits > visited.size) again++;
+    }
+    assert.ok(solve("bellmanFord", grid).visits >= solve("dijkstra", grid).visits);
+  }
+  assert.ok(again > 25, String(again));
+  const empty = solve("bellmanFord", emptyGrid(17, 31)); // her yer aynıysa yeniden inceleme gerekmez
+  assert.deepEqual([empty.visits, empty.visited.size], [17 * 31, 17 * 31]);
+});
+
 test("ağırlıklı A* daha az hücre inceler, daha pahalı yol bulabilir ama sınırı aşmaz", () => {
   let visited = 0, astarVisited = 0, worse = 0;
   for (let k = 0; k < 300; k++) {
