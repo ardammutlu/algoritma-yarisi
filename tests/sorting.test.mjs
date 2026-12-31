@@ -114,6 +114,29 @@ test("doğal birleştirmeli hazır sıralı parçalardan yararlanır", () => {
   }
 });
 
+test("Timsort hazır parçaları kullanır, rastgele dizide doğal birleştirmeliden az karşılaştırır", () => {
+  const run = (id, input) => {
+    const steps = [...SORTS[id].run([...input])];
+    return replaySort(input, steps, steps.length);
+  };
+  for (const [kind, writes] of [["sorted", 0], ["reversed", 80]]) {
+    const { comparisons, writes: written } = run("tim", makeArray(kind, 80));
+    assert.deepEqual([comparisons, written], [79, writes], kind);
+  }
+  let tim = 0, natural = 0;
+  for (let k = 0; k < 50; k++) {
+    for (let n = 2; n <= 80; n += 13) { // her boyda sıralar
+      const input = makeArray("random", n, seededRandom(`tim${k}-${n}`));
+      assert.deepEqual(run("tim", input).array, ascending(input));
+    }
+    const input = makeArray("random", 80, seededRandom(`tim${k}`));
+    tim += run("tim", input).comparisons;
+    natural += run("naturalMerge", input).comparisons;
+    assert.ok(run("tim", input).comparisons <= 80 * Math.ceil(Math.log2(80)));
+  }
+  assert.ok(tim < natural, `${tim} ${natural}`);
+});
+
 test("ortanca pivot hızlı sıralamayı sıralı ve ters dizide O(n²)'den kurtarır", () => {
   const count = (id, input) => {
     const steps = [...SORTS[id].run([...input])];

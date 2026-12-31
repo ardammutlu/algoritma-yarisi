@@ -49,15 +49,20 @@ function* insertion(a) {
 // Eklemelinin, yeri ikili aramayla bulan hali. Karşılaştırma n·log n'e iner ama
 // elemanlar yine birer birer kaydırıldığı için yazma sayısı n² kalır.
 function* binaryInsertion(a) {
-  for (let i = 1; i < a.length; i++) {
-    let lo = 0, hi = i;
+  yield* insertBySearch(a, 0, 1, a.length, 3, 5);
+}
+
+// a[first..from) sıralıyken a[from..end) elemanlarını ikili aramayla araya sokar.
+function* insertBySearch(a, first, from, end, compareLine, swapLine) {
+  for (let i = from; i < end; i++) {
+    let lo = first, hi = i;
     while (lo < hi) {
       const mid = (lo + hi) >> 1;
-      yield ["compare", mid, i, 3];
+      yield ["compare", mid, i, compareLine];
       if (a[mid] <= a[i]) lo = mid + 1; // eşitlerin sağına girer, sıraları bozulmaz
       else hi = mid;
     }
-    for (let j = i; j > lo; j--) yield* swap(a, j - 1, j, 5);
+    for (let j = i; j > lo; j--) yield* swap(a, j - 1, j, swapLine);
   }
 }
 
@@ -85,28 +90,70 @@ function* mergeHalves(a, lo, mid, hi) {
   }
 }
 
-// Birleştirmelinin, dizide zaten var olan sıralı parçalardan başlayan hali (Timsort'un temel
-// fikri). Kesin azalan parçalar ters çevrilir; eşit değer içermedikleri için kararlılık bozulmaz.
+// lo'dan başlayan sıralı parçayı bulur, bittiği yeri döndürür. Kesin azalan parça ters
+// çevrilir; eşit değer içermediği için kararlılık bozulmaz.
+function* findRun(a, lo, compareLine, reverseLine) {
+  let hi = lo + 1;
+  if (hi === a.length) return hi;
+  yield ["compare", lo, hi, compareLine];
+  const falling = a[lo] > a[hi++];
+  while (hi < a.length) {
+    yield ["compare", hi - 1, hi, compareLine];
+    if (a[hi - 1] > a[hi] !== falling) break;
+    hi++;
+  }
+  if (falling) for (let i = lo, j = hi - 1; i < j; i++, j--) yield* swap(a, i, j, reverseLine);
+  return hi;
+}
+
+// Birleştirmelinin, dizide zaten var olan sıralı parçalardan başlayan hali (Timsort'un temel fikri).
 function* naturalMerge(a) {
   const starts = [];
-  for (let lo = 0, hi; lo < a.length; lo = hi) {
+  for (let lo = 0; lo < a.length;) {
     starts.push(lo);
-    hi = lo + 1;
-    if (hi === a.length) break;
-    yield ["compare", lo, hi, 1];
-    const falling = a[lo] > a[hi++];
-    while (hi < a.length) {
-      yield ["compare", hi - 1, hi, 1];
-      if (a[hi - 1] > a[hi] !== falling) break;
-      hi++;
-    }
-    if (falling) for (let i = lo, j = hi - 1; i < j; i++, j--) yield* swap(a, i, j, 2);
+    lo = yield* findRun(a, lo, 1, 2);
   }
   while (starts.length > 1) {
     for (let k = 0; k + 1 < starts.length; k++) { // her turda ikişer ikişer; birleşenin sınırı silinir
       yield* mergeHalves(a, starts[k], starts[k + 1], starts[k + 2] ?? a.length);
       starts.splice(k + 1, 1);
     }
+  }
+}
+
+// Python'un sıralaması. Hazır sıralı parçaları bulur, kısa olanları ikili eklemeyle en az
+// `minRun` elemana tamamlar, boyları birbirine yakın kalacak biçimde birleştirir. Asıl Timsort
+// 64'ten kısa diziyi hiç bölmez ve uzun farklarda atlayarak birleştirir ("galloping"); buradaki
+// diziler küçük olduğu için sınır 8'e indirildi, atlama yapılmadı.
+const RUN_LIMIT = 8;
+function* tim(a) {
+  let minRun = a.length, odd = 0;
+  while (minRun >= RUN_LIMIT) { odd |= minRun & 1; minRun >>= 1; }
+  minRun += odd; // n / minRun ikinin kuvvetine yakın çıkar, birleştirmeler dengeli olur
+  const starts = [];
+  let end = 0;
+  const size = (k) => (starts[k + 1] ?? end) - starts[k];
+  function* mergeAt(k) {
+    yield* mergeHalves(a, starts[k], starts[k + 1], starts[k + 2] ?? end);
+    starts.splice(k + 1, 1);
+  }
+  while (end < a.length) {
+    const lo = end, natural = yield* findRun(a, lo, 1, 1);
+    const runEnd = Math.max(natural, Math.min(lo + minRun, a.length));
+    yield* insertBySearch(a, lo, natural, runEnd, 2, 2);
+    starts.push(lo);
+    end = runEnd;
+    // Her parça, sağındaki iki parçanın toplamından uzun kalmalı.
+    for (let k = starts.length - 2; k >= 0; k = starts.length - 2) {
+      const tooShort = (i) => i > 0 && size(i - 1) <= size(i) + size(i + 1);
+      if (tooShort(k) || tooShort(k - 1)) yield* mergeAt(size(k - 1) < size(k + 1) ? k - 1 : k);
+      else if (size(k) <= size(k + 1)) yield* mergeAt(k);
+      else break;
+    }
+  }
+  while (starts.length > 1) {
+    const k = starts.length - 2;
+    yield* mergeAt(k > 0 && size(k - 1) < size(k + 1) ? k - 1 : k);
   }
 }
 
@@ -419,6 +466,18 @@ export const SORTS = {
       "tek parça kalana kadar yan yana parçaları ikişer ikişer:",
       "  iki parçanın başlarını karşılaştır, küçüğü al",
       "  birleşen sonucu diziye yaz",
+    ],
+  },
+  tim: {
+    name: "Timsort", run: tim, average: "O(n log n)", worst: "O(n log n)", space: "O(n)", stable: true,
+    code: [
+      `diziyi baştan tara, parçalara böl:  (enAz: ${RUN_LIMIT / 2}–${RUN_LIMIT}, n'ye göre)`,
+      "  artan ya da azalan parçayı bul; azalansa ters çevir",
+      "  enAz'dan kısaysa ikili eklemeyle enAz elemana tamamla",
+      "  bir parça, sağındaki ikisinin toplamından uzun değilse birleştir:",
+      "    iki parçanın başlarını karşılaştır, küçüğü al",
+      "    birleşen sonucu diziye yaz",
+      "sonda kalan parçaları da sağdan sola birleştir",
     ],
   },
   quick: {
