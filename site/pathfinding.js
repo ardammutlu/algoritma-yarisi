@@ -31,6 +31,7 @@ export function manhattan({ cols }, a, b) {
 export class PriorityQueue {
   #items = [];
   get size() { return this.#items.length; }
+  get first() { return this.#items[0]; } // { value, key }; kuyruk boşsa undefined
   #less(i, j) {
     const a = this.#items[i].key, b = this.#items[j].key;
     for (let k = 0; k < a.length; k++) if (a[k] !== b[k]) return a[k] < b[k];
@@ -143,6 +144,45 @@ const bestFirst = (heuristic) => function* (grid) {
   }
 };
 
+// İki uçtan birden yayılan Dijkstra. İlk buluşma en ucuz yol olmayabilir: iki kuyruğun başındaki
+// maliyetlerin toplamı, bilinen en ucuz yola varınca durulur; daha ucuzu artık çıkamaz.
+function* bidirectionalDijkstra(grid) {
+  const sides = [grid.start, grid.goal].map((cell) => {
+    const queue = new PriorityQueue();
+    queue.push(cell, [0, 0]);
+    return { from: new Map([[cell, null]]), cost: new Map([[cell, 0]]), queue };
+  });
+  const done = new Set();
+  let best = Infinity, meeting = null, order = 1;
+  for (;;) {
+    for (const { queue } of sides) while (queue.size && done.has(queue.first.value)) queue.pop();
+    if (!sides[0].queue.size || !sides[1].queue.size) break;
+    const [a, b] = sides.map(({ queue }) => queue.first.key[0]);
+    if (a + b >= best) break;
+    const turn = a <= b ? 0 : 1, { from, cost, queue } = sides[turn], other = sides[1 - turn];
+    const cell = queue.pop();
+    done.add(cell); // öbür aramanın incelediği hücreye bir daha bakılmaz: oradan geçen en ucuz yol zaten biliniyor
+    yield ["visit", cell, 2];
+    for (const next of neighbors(grid, cell)) {
+      // Maliyet hücreye girerken ödenir; hedeften geriye gelirken girilen hücre `cell`dir.
+      const total = cost.get(cell) + grid.cells[turn ? cell : next];
+      if (total >= (cost.get(next) ?? Infinity)) continue;
+      cost.set(next, total);
+      from.set(next, cell);
+      const whole = total + (other.cost.get(next) ?? Infinity);
+      if (whole < best) { best = whole; meeting = next; }
+      if (done.has(next)) continue;
+      queue.push(next, [total, order++]);
+      yield ["open", next, whole < Infinity ? 4 : 3];
+    }
+  }
+  if (meeting === null) return;
+  const path = [];
+  for (let c = meeting; c !== null; c = sides[0].from.get(c)) path.unshift(c);
+  for (let c = sides[1].from.get(meeting); c !== null; c = sides[1].from.get(c)) path.push(c);
+  for (const c of path) yield ["path", c, 5];
+}
+
 // Öncelik kuyruğu yerine düz kuyruk kullanır. Bir hücreye sonradan daha ucuz bir yol bulunursa
 // hücre yeniden incelenir; bu yüzden hedefe varınca değil, kuyruk boşalınca biter.
 function* bellmanFord(grid) {
@@ -240,6 +280,17 @@ export const PATHS = {
       ...END,
       "    her komşu için yeni maliyeti hesapla",
       "    daha ucuzsa maliyetiyle kuyruğa ekle",
+    ],
+  },
+  bidirectionalDijkstra: {
+    name: "İki yönlü Dijkstra", run: bidirectionalDijkstra, weighted: true, optimal: "En düşük maliyet",
+    code: [
+      "başlangıca ve hedefe birer öncelik kuyruğu kur",
+      "kuyrukların en düşük maliyetleri toplamı, bilinen en ucuz yoldan azken:",
+      "    hücre = iki kuyruğun başındakilerden ucuz olanı",
+      "    daha ucuza varılan komşuları maliyetleriyle kuyruğa ekle",
+      "    komşuya öbür arama da vardıysa toplam maliyeti en ucuz yolla karşılaştır",
+      "en ucuz yolun iki yarısını birleştir",
     ],
   },
   bellmanFord: {

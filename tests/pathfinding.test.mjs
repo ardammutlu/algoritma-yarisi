@@ -66,6 +66,31 @@ test("iki yönlü BFS de en az adımı bulur, boş haritada daha az hücre incel
   assert.deepEqual(solve("bidirectional", next).path, [8, 9]);
 });
 
+test("iki yönlü Dijkstra en ucuz yolu daha az hücre inceleyerek bulur", () => {
+  let both = 0, single = 0;
+  for (let k = 0; k < 400; k++) {
+    const random = seededRandom(`iki${k}`), grid = (k % 2 ? makeTerrain : makeMaze)(17, 31, random);
+    grid.cells = grid.cells.map((kind) => (kind === ROAD && random() < 0.3 ? MUD : kind)); // yönler farklı maliyetli olsun
+    const { path, cost, visits } = solve("bidirectionalDijkstra", grid), dijkstra = solve("dijkstra", grid);
+    assert.equal(path.length > 0, dijkstra.path.length > 0);
+    assert.equal(cost, dijkstra.cost);
+    assert.equal(new Set(path).size, path.length);
+    both += visits;
+    single += dijkstra.visits;
+  }
+  assert.ok(both < single);
+  const next = { ...emptyGrid(5, 7), start: 8, goal: 9 }; // yan yana
+  assert.deepEqual(solve("bidirectionalDijkstra", next).path, [8, 9]);
+});
+
+test("iki yönlü Dijkstra ilk buluşmada durmaz", () => {
+  // Kısa yol çamurdan geçer ve aramalar önce orada buluşabilir; ucuz yol çevreden dolaşır.
+  const rows = ["B~H", ".#.", "..."], map = rows.join("");
+  const grid = { rows: 3, cols: 3, cells: [...map].map((c) => ({ "#": WALL, "~": 7 })[c] ?? ROAD), start: 0, goal: 2 };
+  const { path, cost } = solve("bidirectionalDijkstra", grid);
+  assert.deepEqual([path, cost], [[0, 3, 6, 7, 8, 5, 2], 6]);
+});
+
 test("A* Dijkstra'dan fazla hücre incelemez", () => {
   const grid = emptyGrid(17, 31);
   assert.ok(solve("astar", grid).visited.size < solve("dijkstra", grid).visited.size);

@@ -9,7 +9,7 @@
 | Konu | Algoritmalar |
 |---|---|
 | Sıralama | Kabarcık, kokteyl, taraklı, seçmeli, döngü, eklemeli, ikili eklemeli, Shell, birleştirmeli, doğal birleştirmeli, Timsort, hızlı, hızlı (ortanca pivot), hızlı (üç yollu), hızlı (çift pivot), introsort, yığın, sayarak, basamak |
-| Yol bulma | BFS, iki yönlü BFS, DFS, açgözlü (en iyi önce), Dijkstra, Bellman-Ford (kuyruklu), A*, ağırlıklı A* |
+| Yol bulma | BFS, iki yönlü BFS, DFS, açgözlü (en iyi önce), Dijkstra, iki yönlü Dijkstra, Bellman-Ford (kuyruklu), A*, ağırlıklı A* |
 
 - Her adımda sözde kodun çalışan satırı vurgulanır.
 - Bulunulan adım cümleyle de anlatılır: "3. sıradaki 17, 4. sıradaki 9 ile karşılaştırıldı: ilki büyük."
@@ -41,6 +41,7 @@
 - **Sıralı ya da ters sıralı dizide hızlı sıralama ve introsort.** Introsort hızlı sıralamayla başlar; bölmeler dengesiz gidince o parçayı yığın sıralamasına bırakır, böylece O(n²)'ye düşmez. C++'taki `std::sort` bu yöntemi kullanır.
 - **Çamurlu arazide BFS ve Dijkstra.** BFS daha kısa, Dijkstra daha ucuz yolu bulabilir.
 - **Boş haritada BFS ve iki yönlü BFS.** İkisi de en az adımlı yolu bulur; iki yönlü arama başlangıçtan ve hedeften yayılıp ortada buluştuğu için daha az hücre inceler.
+- **Arazide Dijkstra ve iki yönlü Dijkstra.** İkisi de en ucuz yolu bulur; iki uçtan yayılan iki küçük alan, tek büyük alandan daha az hücre tutar. Çamur olduğunda ilk buluşma en ucuz yol olmayabilir, bu yüzden arama buluşunca hemen durmaz.
 - **Arazide Dijkstra ve Bellman-Ford.** İkisi de en ucuz yolu bulur. Bellman-Ford hücreleri maliyet sırasıyla ele almadığı için çamurun ardındaki hücreleri yeniden inceler ve hedefi bulunca duramaz; her yeniden inceleme sayıya eklenir.
 - **Boş haritada Dijkstra ve A\*.** İkisi de en ucuz yolu bulur, A* çok daha az hücre inceler.
 - **Arazide açgözlü arama ve A\*.** Açgözlü arama yalnızca hedefe uzaklığa bakar; genelde çok daha az hücre inceler ama çoğu zaman daha pahalı bir yol bulur.
@@ -65,7 +66,7 @@ site/app.js          arayüz ve çizim
 tests/               Node testleri
 ```
 
-Testler sıralamaların sonucunu, yolların geçerliliğini ve Dijkstra ile A*'ın bulduğu maliyeti bağımsız bir Bellman-Ford çözümüyle karşılaştırarak doğrular.
+Testler sıralamaların sonucunu, yolların geçerliliğini ve en ucuz yolu bulması gereken algoritmaların bulduğu maliyeti bağımsız bir Bellman-Ford çözümüyle karşılaştırarak doğrular.
 
 ## Çalıştırma
 
