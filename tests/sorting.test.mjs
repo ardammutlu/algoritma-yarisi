@@ -166,6 +166,30 @@ test("üç yollu hızlı sıralama tekrarlı dizide ötekilerden çok daha az ka
   }
 });
 
+test("çift pivotlu hızlı sıralama rastgele dizide tek pivotludan az karşılaştırır, eşitlerde tek turda biter", () => {
+  const total = (id, inputs) => inputs.reduce((sum, input) => {
+    const steps = [...SORTS[id].run([...input])];
+    return sum + replaySort(input, steps, steps.length).comparisons;
+  }, 0);
+  const random = Array.from({ length: 200 }, (_, k) => makeArray("random", 80, seededRandom(`cift${k}`)));
+  assert.ok(total("quickDual", random) < total("quick", random));
+  const same = [Array(40).fill(7)];
+  assert.ok(total("quickDual", same) < 3 * 40);
+  assert.equal(total("quick", same), 40 * 39 / 2);
+  assert.ok(total("quickDual", [makeArray("sorted", 40)]) > 40 * 39 / 4); // uçtaki pivotların kötü hali
+});
+
+test("bütün kısa diziler sıralanır", () => {
+  for (let n = 1; n <= 6; n++) for (let code = 0; code < 4 ** n; code++) {
+    const input = Array.from({ length: n }, (_, i) => Math.floor(code / 4 ** i) % 4);
+    for (const id of ["quick", "quickMedian", "quickThreeWay", "quickDual"]) {
+      const array = [...input];
+      for (const _ of SORTS[id].run(array));
+      assert.deepEqual(array, ascending(input), `${id}: ${input}`);
+    }
+  }
+});
+
 test("kokteyl sıralama sona düşmüş küçük değeri tek turda başa getirir", () => {
   const input = [...Array.from({ length: 30 }, (_, i) => i + 2), 1]; // 2, 3, ... 31, 1
   const count = (id) => {

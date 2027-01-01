@@ -213,6 +213,39 @@ function* quickThreeWay(a, lo = 0, hi = a.length - 1) {
   yield* quickThreeWay(a, gt + 1, hi);
 }
 
+// Java'nın sayılar için kullandığı yöntem: uçlardaki iki eleman pivot olur, tek turda üç parça çıkar
+// (soldakinden küçükler, aradakiler, sağdakinden büyükler). a[lo..lt) soldaki pivot ile küçükler,
+// a(gt..hi] büyükler ile sağdaki pivottur.
+function* quickDual(a, lo = 0, hi = a.length - 1) {
+  if (lo >= hi) return;
+  yield ["compare", lo, hi, 1];
+  if (a[lo] > a[hi]) yield* swap(a, lo, hi, 1);
+  let lt = lo + 1, gt = hi - 1;
+  for (let i = lt; i <= gt; i++) {
+    yield ["compare", i, lo, 3];
+    if (a[i] >= a[lo]) {
+      yield ["compare", i, hi, 4];
+      if (a[i] <= a[hi]) continue;
+      while (i < gt) { // sağdan, yeri değişmesi gereken ilk elemanı bul
+        yield ["compare", gt, hi, 4];
+        if (a[gt] <= a[hi]) break;
+        gt--;
+      }
+      if (i === gt) { gt--; break; }
+      yield* swap(a, i, gt--, 4);
+      yield ["compare", i, lo, 3]; // sağdan gelen, soldaki pivottan da küçük olabilir
+      if (a[i] >= a[lo]) continue;
+    }
+    if (i !== lt) yield* swap(a, i, lt, 3);
+    lt++;
+  }
+  if (--lt !== lo) yield* swap(a, lo, lt, 5);
+  if (++gt !== hi) yield* swap(a, hi, gt, 5);
+  yield* quickDual(a, lo, lt - 1);
+  if (a[lt] < a[gt]) yield* quickDual(a, lt + 1, gt - 1); // pivotlar eşitse aradakiler de eşittir
+  yield* quickDual(a, gt + 1, hi);
+}
+
 // `sort`u yalnızca a[lo..hi] üzerinde çalıştırır; bütün adımları sözde kodun `line` satırını gösterir.
 // Yalnızca karşılaştıran ve yer değiştiren sıralamalar için.
 function* onRange(sort, a, lo, hi, line) {
@@ -515,6 +548,18 @@ export const SORTS = {
       "    küçükse a[i] ile a[k]'yı değiştir, i++, k++",
       "    büyükse a[i] ile a[b]'yi değiştir, b--",
       "  pivota eşitler yerinde; soldakileri ve sağdakileri ayrı ayrı sırala",
+    ],
+  },
+  quickDual: {
+    name: "Hızlı (çift pivot)", run: quickDual, average: "O(n log n)", worst: "O(n²)", space: "O(log n)", stable: false,
+    code: [
+      "sırala(sol, sağ):  (sol ≥ sağ ise bitir)",
+      "  a[sol] > a[sağ] ise değiştir; p = a[sol], q = a[sağ] iki pivottur",
+      "  aradaki her elemanı pivotlarla karşılaştır:",
+      "    p'den küçükse sol parçaya al",
+      "    q'dan büyükse sağ parçaya al",
+      "  pivotları parçaların sınırlarına koy",
+      "  üç parçayı ayrı ayrı sırala (p = q ise ortadaki hazırdır)",
     ],
   },
   intro: {
