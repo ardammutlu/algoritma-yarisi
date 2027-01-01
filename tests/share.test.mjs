@@ -80,6 +80,18 @@ test("bozuk çizim haritayı bozmaz", () => {
   assert.equal(buried.cells[5], ROAD);
 });
 
+test("yarışın durduğu adım bağlantıya yazılır, baştaysa yazılmaz", () => {
+  for (const mode of ["sort", "path"]) {
+    const query = writeShare({ ...defaults, mode, step: 120 });
+    assert.ok(query.endsWith("&adim=120"), query);
+    assert.deepEqual(readShare(query, defaults, options), { ...defaults, mode, step: 120 });
+    assert.ok(!writeShare({ ...defaults, mode, step: 0 }).includes("adim"));
+  }
+  for (const broken of ["0", "-3", "1.5", "abc", "", "1e3", "99999999"]) {
+    assert.equal(readShare(`?mod=yol&adim=${broken}`, defaults, options).step, undefined, broken);
+  }
+});
+
 test("bozuk bağlantı varsayılanlara döner", () => {
   assert.deepEqual(readShare("", defaults, options), defaults);
   assert.deepEqual(readShare("?mod=uzay", defaults, options), defaults);

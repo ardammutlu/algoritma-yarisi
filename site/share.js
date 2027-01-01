@@ -70,6 +70,7 @@ export function writeShare(s) {
     if (s.map !== "empty") q.set("tohum", s.mapSeed);
     if (s.edits) q.set("cizim", s.edits);
   }
+  if (s.step) q.set("adim", s.step); // yarışın durduğu an; baştaysa yazılmaz
   return `?${q}`;
 }
 
@@ -82,6 +83,7 @@ export function readShare(search, defaults, options) {
   const list = mode === "sort" ? options.sorts : options.paths;
   const pair = [q.get("a"), q.get("b")];
   if (pair.every((id) => list.includes(id))) s[mode === "sort" ? "sorts" : "paths"] = pair;
+  if (/^[1-9]\d{0,5}$/.test(q.get("adim") ?? "")) s.step = Number(q.get("adim"));
   const seed = q.get("tohum");
   const validSeed = seed && /^[0-9a-z]{1,12}$/.test(seed);
   if (mode === "sort") {

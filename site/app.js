@@ -104,12 +104,11 @@ function buildGrid(edits = "") {
   grid = applyEdits(seededGrid(), edits);
 }
 
-function saveShare() {
-  history.replaceState(null, "", writeShare({
-    mode, sorts: chosen.sort, paths: chosen.path, kind: $("input-kind").value,
+const shareQuery = (step = 0) => writeShare({
+    step, mode, sorts: chosen.sort, paths: chosen.path, kind: $("input-kind").value,
     size: +$("input-size").value, arraySeed, values: array, map: mapKind, mapSeed, edits: writeEdits(seededGrid(), grid),
-  }));
-}
+  });
+const saveShare = () => history.replaceState(null, "", shareQuery());
 
 function reload() {
   saveShare();
@@ -450,11 +449,12 @@ $("new-terrain").addEventListener("click", () => newGrid("terrain"));
 $("new-maze").addEventListener("click", () => newGrid("maze"));
 $("clear-grid").addEventListener("click", () => newGrid("empty"));
 $("share").addEventListener("click", async () => {
-  const label = $("share").textContent;
+  const label = $("share").textContent, query = shareQuery(position); // açan kişi yarışı bu adımda bulur
   try {
-    await navigator.clipboard.writeText(location.href);
+    await navigator.clipboard.writeText(new URL(query, location.href).href);
     $("share").textContent = "Kopyalandı";
   } catch {
+    history.replaceState(null, "", query);
     $("share").textContent = "Adres çubuğundan kopyalayın";
   }
   setTimeout(() => { $("share").textContent = label; }, 2000);
@@ -498,3 +498,4 @@ buildArray();
 buildGrid(shared.edits);
 readColors();
 setupMode();
+seek(shared.step ?? 0); // bağlantı belirli bir adımda kopyalandıysa oradan başla
